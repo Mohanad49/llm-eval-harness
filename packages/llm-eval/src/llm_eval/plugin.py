@@ -27,8 +27,10 @@ import pytest
 from llm_eval.config import Mode, Settings, load_settings
 from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
 from llm_eval.generation import Generation, GenerationRequest, Provider
+from llm_eval.judge import Judge
 from llm_eval.providers import wrap_for_mode
-from llm_eval.scorers import Score, get_scorer, score_forbidden
+from llm_eval.providers.ollama import OllamaProvider
+from llm_eval.scorers import Score, ScoringContext, get_scorer, score_forbidden
 from llm_eval.sut import SutClient, SutIdentity
 
 MARKER = "eval_dataset"
@@ -157,6 +159,34 @@ def sut(settings: Settings, sut_identity: SutIdentity, results: Results) -> Prov
     )
 
 
+@pytest.fixture(scope="session")
+def judge(settings: Settings) -> Judge:
+    """The judge, wrapped in the same store as the system under test.
+
+    Judge verdicts are cached, recorded and replayed exactly like answers, and for a
+    sharper reason: an 8B judge on this CPU costs minutes per call, so a suite that
+    re-judged on every run would be unusable. Recorded verdicts also mean a reviewer
+    can read what the judge said without owning the model.
+
+    The judge's requests are namespaced by provider name in the store, so its
+    cassettes sit alongside the system's without colliding.
+    """
+    return Judge(
+        provider=wrap_for_mode(
+            settings,
+            inner_name="ollama",
+            make_inner=lambda: OllamaProvider(settings.ollama_base_url, settings.ollama_timeout_s),
+        ),
+        model=settings.judge_model,
+        thinking=settings.judge_thinking,
+    )
+
+
+@pytest.fixture(scope="session")
+def scoring_context(judge: Judge) -> ScoringContext:
+    return ScoringContext(judge=judge)
+
+
 def load_marked_dataset(request: pytest.FixtureRequest, settings: Settings) -> Dataset:
     marker = request.node.get_closest_marker(MARKER)
     if marker is None:
@@ -207,9 +237,12 @@ def answer(case: EvalCase, sut: Provider, sut_identity: SutIdentity) -> Generati
     )
 
 
-def score_case(case: EvalCase, generation: Generation) -> list[Score]:
+def score_case(
+    case: EvalCase, generation: Generation, context: ScoringContext | None = None
+) -> list[Score]:
+    resolved = context or ScoringContext()
     scores = [
-        get_scorer(expectation.scorer).score(case, generation, expectation.params)
+        get_scorer(expectation.scorer).score(case, generation, expectation.params, resolved)
         for expectation in case.expect
     ]
     forbidden = score_forbidden(case, generation)

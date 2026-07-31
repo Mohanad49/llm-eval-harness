@@ -163,9 +163,11 @@ class SutClient:
             input_tokens=body.get("input_tokens"),
             output_tokens=body.get("output_tokens"),
             cost_usd=0.0,
+            sample_index=request.sample_index,
             extra={
                 "retrieved": [chunk["chunk_id"] for chunk in body.get("retrieved", [])],
                 "retrieval_scores": [chunk["score"] for chunk in body.get("retrieved", [])],
+                "retrieved_text": [chunk.get("text", "") for chunk in body.get("retrieved", [])],
                 "prompt_version": body.get("prompt_version"),
             },
         )

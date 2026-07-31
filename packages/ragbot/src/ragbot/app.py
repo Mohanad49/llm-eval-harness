@@ -34,6 +34,12 @@ class RetrievedChunk(BaseModel):
     chunk_id: str
     document: str
     score: float
+    # The passage itself, not just its id. Groundedness asks whether the answer is
+    # supported by what the system was given, and a scorer that only had ids would
+    # have to re-chunk the corpus itself to find out — duplicating the retrieval logic
+    # it is supposed to be checking, and silently disagreeing with it the first time
+    # either copy changed.
+    text: str
 
 
 class AskResponse(BaseModel):
@@ -101,6 +107,7 @@ class Service:
                     chunk_id=hit.chunk.chunk_id,
                     document=hit.chunk.document,
                     score=round(hit.score, 4),
+                    text=hit.chunk.text,
                 )
                 for hit in hits
             ],

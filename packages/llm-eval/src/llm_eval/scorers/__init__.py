@@ -4,11 +4,13 @@ Importing this package registers every built-in scorer, so `get_scorer` works wi
 the caller knowing which module a scorer lives in.
 """
 
+from llm_eval.scorers import judged as _judged
 from llm_eval.scorers import offline as _offline
 from llm_eval.scorers.base import (
     Score,
     Scorer,
     ScorerError,
+    ScoringContext,
     get_scorer,
     register,
     registered,
@@ -19,6 +21,7 @@ __all__ = [
     "Score",
     "Scorer",
     "ScorerError",
+    "ScoringContext",
     "get_scorer",
     "normalise",
     "register",
@@ -26,4 +29,4 @@ __all__ = [
     "score_forbidden",
 ]
 
-del _offline
+del _judged, _offline

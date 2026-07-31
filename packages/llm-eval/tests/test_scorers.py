@@ -12,7 +12,14 @@ from typing import Any, ClassVar
 import pytest
 from llm_eval.datasets import EvalCase
 from llm_eval.generation import Generation
-from llm_eval.scorers import ScorerError, get_scorer, normalise, registered, score_forbidden
+from llm_eval.scorers import (
+    ScorerError,
+    ScoringContext,
+    get_scorer,
+    normalise,
+    registered,
+    score_forbidden,
+)
 
 
 def a_case(**overrides: object) -> EvalCase:
@@ -31,12 +38,22 @@ def an_answer(text: str) -> Generation:
     return Generation(text=text, provider="fake", model="m", latency_ms=1)
 
 
-def run(scorer: str, text: str, **params: object) -> object:
-    return get_scorer(scorer).score(a_case(), an_answer(text), params)
+def run(scorer: str, text: str, **params: object) -> Any:
+    # The offline scorers take a context and ignore it; passing an empty one is the
+    # honest way to say "no judge here" rather than mocking one they never consult.
+    return get_scorer(scorer).score(a_case(), an_answer(text), params, ScoringContext())
 
 
 def test_every_scorer_is_registered() -> None:
-    assert registered() == ["exact_match", "json_schema_valid", "normalised_match", "regex"]
+    assert registered() == [
+        "exact_match",
+        "groundedness",
+        "json_schema_valid",
+        "llm_as_judge",
+        "normalised_match",
+        "refusal_check",
+        "regex",
+    ]
 
 
 def test_unknown_scorer_lists_what_exists() -> None:
@@ -81,7 +98,7 @@ class TestNormalisedMatch:
 class TestRegex:
     def test_matches_anywhere(self) -> None:
         result = run("regex", "The limit is 1,000,000,000 bytes.", pattern="1[,. ]?000")
-        assert result.passed  # type: ignore[attr-defined]
+        assert result.passed
 
     def test_lookahead_style_requires_every_term(self) -> None:
         pattern = "(?is)(?=.*NULL)(?=.*INTEGER)(?=.*BLOB)"
@@ -96,7 +113,7 @@ class TestRegex:
         provisional until the judge rescores them.
         """
         result = run("regex", "The limit is not 1,000,000,000.", pattern="1[,. ]?000")
-        assert result.passed  # type: ignore[attr-defined]
+        assert result.passed
 
     def test_a_broken_pattern_raises_instead_of_scoring_zero(self) -> None:
         """A bad pattern is a fault in the dataset, not a bad answer by the model.
@@ -120,15 +137,15 @@ class TestJsonSchemaValid:
 
     def test_wrong_type_fails_with_the_path(self) -> None:
         result = run("json_schema_valid", '{"answer": 3}', schema=self.SCHEMA)
-        assert not result.passed  # type: ignore[attr-defined]
-        assert "answer" in result.detail  # type: ignore[attr-defined]
+        assert not result.passed
+        assert "answer" in result.detail
 
     def test_a_fenced_code_block_fails_and_says_why(self) -> None:
         """Not unwrapped on purpose — a caller doing json.loads would fail too."""
         result = run("json_schema_valid", '```json\n{"answer": "yes"}\n```', schema=self.SCHEMA)
 
-        assert not result.passed  # type: ignore[attr-defined]
-        assert "fenced code block" in result.detail  # type: ignore[attr-defined]
+        assert not result.passed
+        assert "fenced code block" in result.detail
 
     def test_shape_is_not_truth(self) -> None:
         """Documented weakness: every field can be wrong and it still passes."""

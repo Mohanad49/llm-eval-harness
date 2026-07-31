@@ -125,6 +125,7 @@ class OllamaProvider:
             # Nothing is billed for a local model. The expense is the latency above,
             # which is why it is recorded with the same care as a price would be.
             cost_usd=0.0,
+            sample_index=request.sample_index,
             finish_reason=_optional_str(body.get("done_reason")),
         )
 

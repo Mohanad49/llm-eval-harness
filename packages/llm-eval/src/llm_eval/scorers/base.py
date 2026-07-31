@@ -21,10 +21,39 @@ from typing import Any, Protocol
 
 from llm_eval.datasets import EvalCase
 from llm_eval.generation import Generation
+from llm_eval.judge import Judge
 
 
 class ScorerError(RuntimeError):
     """A scorer was misconfigured — a missing parameter, a bad pattern."""
+
+
+@dataclass(frozen=True, slots=True)
+class ScoringContext:
+    """Everything a scorer might need beyond the case and the answer.
+
+    Passed to every scorer, used by few. The alternative was to construct the
+    model-backed scorers with their dependencies and register those instances at
+    session start, which means a module-level registry whose contents depend on which
+    test ran first — the kind of state that makes a suite pass alone and fail in a
+    batch.
+
+    ``judge`` is ``None`` when no judge is configured. Scorers that need one say so
+    and fail; they do not fall back to something cheaper, because a scorer that
+    silently degrades reports a number that means something different from the one its
+    name promises.
+    """
+
+    judge: Judge | None = None
+
+    def require_judge(self, scorer: str) -> Judge:
+        if self.judge is None:
+            raise ScorerError(
+                f"{scorer} needs a judge model. Configure LLM_EVAL_JUDGE_MODEL and run "
+                f"with --llm-eval-mode record or live, or replay cassettes that "
+                f"already contain its verdicts."
+            )
+        return self.judge
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +74,7 @@ class Scorer(Protocol):
         case: EvalCase,
         generation: Generation,
         params: Mapping[str, Any],
+        context: ScoringContext,
     ) -> Score: ...
 
 

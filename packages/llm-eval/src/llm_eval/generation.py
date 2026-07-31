@@ -156,6 +156,11 @@ class Generation:
     output_tokens: int | None = None
     cost_usd: float = 0.0
     finish_reason: str | None = None
+    # Which draw of the case this was. Carried on the result, not just the request, so
+    # a scorer that makes its own model call — the judge — can key that call to the
+    # same sample. Without it every sample of a case would share one judge verdict and
+    # the judge's own variance would be invisible.
+    sample_index: int = 0
     # Set when the generation came from a store rather than from the provider.
     replayed: bool = False
     extra: dict[str, Any] = field(default_factory=dict)

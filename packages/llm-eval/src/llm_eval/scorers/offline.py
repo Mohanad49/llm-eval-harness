@@ -21,7 +21,7 @@ import jsonschema
 
 from llm_eval.datasets import EvalCase
 from llm_eval.generation import Generation
-from llm_eval.scorers.base import Score, ScorerError, register, require
+from llm_eval.scorers.base import Score, ScorerError, ScoringContext, register, require
 
 WHITESPACE = re.compile(r"\s+")
 
@@ -85,7 +85,13 @@ class ExactMatch:
 
     name = "exact_match"
 
-    def score(self, case: EvalCase, generation: Generation, params: Mapping[str, Any]) -> Score:
+    def score(
+        self,
+        case: EvalCase,
+        generation: Generation,
+        params: Mapping[str, Any],
+        context: ScoringContext,
+    ) -> Score:
         expected = str(require(params, "expected", self.name))
         passed = generation.text == expected
         return Score(
@@ -108,7 +114,13 @@ class NormalisedMatch:
 
     name = "normalised_match"
 
-    def score(self, case: EvalCase, generation: Generation, params: Mapping[str, Any]) -> Score:
+    def score(
+        self,
+        case: EvalCase,
+        generation: Generation,
+        params: Mapping[str, Any],
+        context: ScoringContext,
+    ) -> Score:
         expected = str(require(params, "expected", self.name))
         passed = normalise(generation.text) == normalise(expected)
         return Score(
@@ -137,7 +149,13 @@ class RegexMatch:
 
     name = "regex"
 
-    def score(self, case: EvalCase, generation: Generation, params: Mapping[str, Any]) -> Score:
+    def score(
+        self,
+        case: EvalCase,
+        generation: Generation,
+        params: Mapping[str, Any],
+        context: ScoringContext,
+    ) -> Score:
         pattern = str(require(params, "pattern", self.name))
         try:
             compiled = re.compile(pattern)
@@ -173,7 +191,13 @@ class JsonSchemaValid:
 
     name = "json_schema_valid"
 
-    def score(self, case: EvalCase, generation: Generation, params: Mapping[str, Any]) -> Score:
+    def score(
+        self,
+        case: EvalCase,
+        generation: Generation,
+        params: Mapping[str, Any],
+        context: ScoringContext,
+    ) -> Score:
         schema = require(params, "schema", self.name)
         text = generation.text.strip()
 

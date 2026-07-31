@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_timeout_s: float = 600.0
 
+    # A different model family from the system under test, on purpose: a model grading
+    # its own output likes it, and one model in both roles shares a blind spot with
+    # itself. Reasoning is off because it roughly doubles the token count, which on
+    # this hardware decides whether a validation pass finishes overnight.
+    judge_model: str = "qwen3:8b"
+    judge_thinking: bool | None = False
+
     sut_url: str = "http://127.0.0.1:8099"
     sut_timeout_s: float = 600.0
 
