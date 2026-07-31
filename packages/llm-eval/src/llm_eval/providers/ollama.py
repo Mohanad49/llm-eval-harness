@@ -36,6 +36,13 @@ DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 # interesting cases into errors.
 DEFAULT_TIMEOUT_S = 600.0
 
+# Model families whose weights were trained to reason before answering, and which
+# therefore honour Ollama's `think` switch. Everything else rejects it, so the list is
+# an allow-list rather than a deny-list: a model nobody has checked is assumed not to
+# reason, which fails a request that asks for it instead of sending a parameter the
+# server will reject with a message about a field the caller never mentioned.
+THINKING_FAMILIES = ("qwen3", "deepseek-r1", "gpt-oss", "magistral")
+
 
 class OllamaProvider:
     """Calls a local Ollama server's chat endpoint."""
@@ -47,13 +54,24 @@ class OllamaProvider:
         client: httpx.Client | None = None,
     ) -> None:
         self.name = "ollama"
-        self.capabilities = Capabilities(
+        self._base_url = base_url.rstrip("/")
+        self._client = client or httpx.Client(timeout=timeout_s)
+
+    def capabilities(self, model: str) -> Capabilities:
+        """Ollama's own surface is uniform; only reasoning varies by model.
+
+        Temperature, seed and JSON-Schema output are properties of the Ollama server
+        rather than of the weights behind it, so they hold for anything it serves.
+        Reasoning is a property of the model, which is exactly the split the per-model
+        lookup exists for.
+        """
+        family = model.split(":", 1)[0].casefold()
+        return Capabilities(
             supports_temperature=True,
             supports_seed=True,
             supports_structured_output=True,
+            supports_thinking=family.startswith(THINKING_FAMILIES),
         )
-        self._base_url = base_url.rstrip("/")
-        self._client = client or httpx.Client(timeout=timeout_s)
 
     def generate(self, request: GenerationRequest) -> Generation:
         check_supported(self, request)
@@ -77,6 +95,8 @@ class OllamaProvider:
         }
         if request.json_schema is not None:
             payload["format"] = request.json_schema
+        if request.thinking is not None:
+            payload["think"] = request.thinking
 
         # Wall-clock, not the server's reported duration. The number that matters to
         # anyone running this suite is how long they waited, which includes queueing

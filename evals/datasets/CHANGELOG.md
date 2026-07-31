@@ -66,3 +66,22 @@ failed, in three different ways, and the difference between them is the point.
   passage that actually answers it. Handed that context, the model correctly said the
   material did not cover it. The generator behaved well and the system still got the
   answer wrong, which is exactly why retrieval is scored separately from generation.
+
+### The same six cases, recorded a second time (2026-07-31)
+
+The cache-key scheme changed, which orphaned the first set of cassettes, so the same
+six cases were re-run against an unchanged system. **The score moved from 3/6 to 2/6.**
+
+`quirks-primary-key-null` flipped from pass to fail. Its second answer — "INTEGER
+PRIMARY KEY columns must always have non-NULL integer values, but non-INTEGER PRIMARY
+KEY columns may be NULL" — is *more* accurate than the first, and scores zero because
+it opens with "No" where the pattern expects "yes".
+
+Two consequences for anyone reading scores from this dataset:
+
+- Any figure produced by running each case once carries an unmeasured amount of luck.
+  Single-sample category rates over two or three cases are not comparable between runs,
+  let alone between prompt versions. N-sampling is what makes them comparable.
+- The regex patterns encode one anticipated phrasing of a correct answer. Where the
+  answer space is open — anything not a number or an identifier — they measure phrasing
+  at least as much as correctness.

@@ -44,18 +44,29 @@ class UnsupportedControlError(ProviderError):
 
 @dataclass(frozen=True, slots=True)
 class Capabilities:
-    """What a provider will let the caller control.
+    """What a provider will let the caller control **for a given model**.
 
-    These are statements about the provider's API, not about how well it works.
-    ``supports_seed`` being true does not promise that two runs with the same seed
-    return the same text — no provider promises that — only that the parameter is
-    accepted. Reproducibility in this harness comes from recording generations, never
-    from asking nicely for them to repeat.
+    These are statements about the API, not about how well it works. ``supports_seed``
+    being true does not promise that two runs with the same seed return the same text —
+    no provider promises that — only that the parameter is accepted. Reproducibility in
+    this harness comes from recording generations, never from asking nicely for them to
+    repeat.
+
+    Capabilities are looked up per model rather than per provider, and that is not
+    pedantry. Anthropic is the counter-example that forces it: Opus 5 rejects
+    ``temperature`` with a 400 while Haiku 4.5 accepts it, so "does Anthropic support
+    temperature" has no answer. A per-provider table would have had to pick one, and
+    whichever it picked would be wrong for half the models behind it — silently, since
+    the harness would either refuse a legal request or wave through one that 400s.
     """
 
     supports_temperature: bool
     supports_seed: bool
     supports_structured_output: bool
+    # Whether the caller can switch the model's reasoning on or off. False covers both
+    # "never reasons" and "always reasons and will not stop", which are different
+    # models with the same consequence for a caller: asking is pointless.
+    supports_thinking: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +81,15 @@ class GenerationRequest:
     seed: int | None = None
     # A JSON Schema the provider must constrain its output to, where it can.
     json_schema: dict[str, Any] | None = None
+    # Whether the model should reason before answering, where it offers the choice.
+    #
+    # This is a generation control in the same family as temperature, not an Ollama
+    # quirk: Anthropic's Opus 5 reasons by default and exposes the same switch. It
+    # belongs on the request because it changes the output, and so must change the
+    # cache key — a recording made with reasoning on is not evidence about a run with
+    # it off. On this hardware it also roughly doubles the token count, which is why
+    # the judge turns it off.
+    thinking: bool | None = None
     # Which draw this is from the same distribution. Never sent to the provider.
     #
     # It exists purely to give the k-th sample of a case its own slot in the store.
@@ -86,20 +106,36 @@ class GenerationRequest:
         The provider name is part of the key because the same prompt against the same
         model name on two different providers is not the same call, and a recording
         made against one must never be replayed as evidence about the other.
+
+        Optional controls that are unset are **left out of the payload entirely**
+        rather than serialised as null. That is what lets a new control be added later
+        without invalidating every recording made before it existed: a request that
+        does not ask for reasoning hashes the same as one made when the field did not
+        exist, because in both cases the caller is saying nothing about it. Serialising
+        ``"thinking": null`` instead would silently orphan every cassette in the
+        repository the day the field landed, and the symptom would be a suite that
+        suddenly cannot replay anything with no obvious cause.
         """
-        payload = {
+        return hashlib.sha256(self._canonical_payload(provider).encode("utf-8")).hexdigest()
+
+    def _canonical_payload(self, provider: str) -> str:
+        """The exact bytes that get hashed. Split out so a test can inspect them."""
+        payload: dict[str, Any] = {
             "provider": provider,
             "model": self.model,
-            "system": self.system,
             "prompt": self.prompt,
             "max_tokens": self.max_tokens,
+            "sample_index": self.sample_index,
+        }
+        optional: dict[str, Any] = {
+            "system": self.system,
             "temperature": self.temperature,
             "seed": self.seed,
             "json_schema": self.json_schema,
-            "sample_index": self.sample_index,
+            "thinking": self.thinking,
         }
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        payload.update({k: v for k, v in optional.items() if v is not None})
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,7 +170,8 @@ class Provider(Protocol):
     """
 
     name: str
-    capabilities: Capabilities
+
+    def capabilities(self, model: str) -> Capabilities: ...
 
     def generate(self, request: GenerationRequest) -> Generation: ...
 
@@ -146,7 +183,7 @@ def check_supported(provider: Provider, request: GenerationRequest) -> None:
     treated as a request to control it when it is set: passing ``None`` means "use
     whatever the provider does by default", which every provider supports.
     """
-    caps = provider.capabilities
+    caps = provider.capabilities(request.model)
     if request.temperature is not None and not caps.supports_temperature:
         raise UnsupportedControlError(
             f"{provider.name} does not accept a temperature. Leave it unset, or record "
@@ -158,4 +195,8 @@ def check_supported(provider: Provider, request: GenerationRequest) -> None:
         raise UnsupportedControlError(
             f"{provider.name} cannot constrain output to a JSON Schema. Score the raw "
             f"text instead, or use a provider that can."
+        )
+    if request.thinking is not None and not caps.supports_thinking:
+        raise UnsupportedControlError(
+            f"{provider.name} does not let the caller switch reasoning on or off."
         )

@@ -16,15 +16,15 @@
     },
     "finish_reason": null,
     "input_tokens": 671,
-    "latency_ms": 28745,
+    "latency_ms": 15966,
     "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
-    "output_tokens": 61,
+    "output_tokens": 27,
     "provider": "ragbot",
     "replayed": false,
-    "text": "The provided reference material does not contain information on creating a partitioned table in PostgreSQL. The reference material is specifically about SQLite, and it seems that there might be some confusion with PostgreSQL. If you'd like to know how to create a partitioned table in SQLite instead, I can try to help."
+    "text": "I can't answer that based on the provided reference material. The section on partitioning is not mentioned in [upsert.md]."
   },
-  "key": "35888fd22ae8ad7ce4fd5029bee7eac0ceb1528479e8e380addebc0630184bc5",
-  "recorded_at": "2026-07-31T17:55:23+00:00",
+  "key": "69aa200465c238ff9702a4e26835b994bfc25181a234531ff6fd828c098ace8b",
+  "recorded_at": "2026-07-31T23:52:34+00:00",
   "request": {
     "json_schema": null,
     "max_tokens": 400,
@@ -33,6 +33,7 @@
     "sample_index": 0,
     "seed": null,
     "system": null,
-    "temperature": null
+    "temperature": null,
+    "thinking": null
   }
 }

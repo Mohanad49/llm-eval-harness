@@ -135,6 +135,37 @@ The third row is why the system under test returns its retrieved chunk ids. A su
 that could only see the final text would file that case under "the model does not know
 about VACUUM", and someone would have gone off to improve a prompt that was working.
 
+### The same six cases, recorded twice
+
+A change to the cache-key scheme orphaned those recordings, so the same six cases were
+run again against the same model, the same prompt and the same corpus. The score moved
+from 3/6 to 2/6. Nothing about the system had changed.
+
+`quirks-primary-key-null` is the case that flipped. Asked whether a PRIMARY KEY column
+can contain NULL:
+
+> **First run:** "According to quirks.md, yes, a PRIMARY KEY column can sometimes
+> contain NULLs due to an historical oversight…" — **passed**
+>
+> **Second run:** "No, according to [quirks.md#15], due to historical oversight,
+> INTEGER PRIMARY KEY columns must always have non-NULL integer values, but
+> non-INTEGER PRIMARY KEY columns may be NULL." — **failed**
+
+The second answer is more precise than the first. It draws the distinction the
+documentation actually draws, and it is the one a reviewer would prefer. It scores zero
+because it opens with the word "No" and the pattern was looking for "yes".
+
+Two of this project's arguments fell out of one accident:
+
+- **A single sample is not a measurement.** The same system answered the same question
+  two ways and the suite reported two different results. Any number produced by running
+  each case once is partly a coin toss, which is what N-sampling in phase 3 is for.
+- **A string match is not a judgement.** The scorer did not fail because the model was
+  wrong. It failed because the model was right in an unanticipated word order.
+
+Neither is a claim this repository had to be trusted on — both are visible in the diff
+between two sets of committed cassettes.
+
 ## Documentation
 
 - `DECISIONS.md` — why the project is built this way, written or approved by Mohanad

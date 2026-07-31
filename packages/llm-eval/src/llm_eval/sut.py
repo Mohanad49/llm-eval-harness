@@ -119,17 +119,22 @@ class SutClient:
 
     def __init__(self, base_url: str, timeout_s: float) -> None:
         self.name = "ragbot"
-        # The service applies its own configured sampling settings and takes no
-        # per-request overrides, so the harness cannot pin them here. Saying so
-        # honestly means a case that tries will get an error rather than silently
-        # having its request ignored.
-        self.capabilities = Capabilities(
+        self._base_url = base_url.rstrip("/")
+        self._client = httpx.Client(timeout=timeout_s)
+
+    def capabilities(self, model: str) -> Capabilities:
+        """Nothing. The service applies its own settings and takes no overrides.
+
+        Saying so honestly means a case that tries to pin a temperature gets an error
+        rather than having its request silently ignored. It does not vary by model
+        here, because the model is the service's choice rather than the caller's.
+        """
+        return Capabilities(
             supports_temperature=False,
             supports_seed=False,
             supports_structured_output=False,
+            supports_thinking=False,
         )
-        self._base_url = base_url.rstrip("/")
-        self._client = httpx.Client(timeout=timeout_s)
 
     def fetch_identity(self) -> SutIdentity:
         try:

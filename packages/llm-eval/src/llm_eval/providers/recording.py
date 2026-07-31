@@ -38,10 +38,15 @@ class CachingProvider:
         self._inner = inner
         self._store = store
         self.name = inner.name
-        # Capabilities are the wrapped provider's, unchanged. A cache does not make an
-        # unsupported control supported, and pretending otherwise here would let a
-        # request that must fail against the live provider pass in a cached run.
-        self.capabilities: Capabilities = inner.capabilities
+
+    def capabilities(self, model: str) -> Capabilities:
+        """The wrapped provider's, unchanged.
+
+        A cache does not make an unsupported control supported, and answering
+        otherwise here would let a request that must fail against the live provider
+        pass in a cached run.
+        """
+        return self._inner.capabilities(model)
 
     def generate(self, request: GenerationRequest) -> Generation:
         key = request.cache_key(self._inner.name)
@@ -71,13 +76,19 @@ class ReplayProvider:
         # by provider, so replaying needs the original name rather than "replay".
         self._inner_name = inner_name
         self.name = f"replay:{inner_name}"
-        # A replayed run can serve whatever was recorded, so no control is refused
-        # here. The recording itself was made through the real provider, which did
-        # enforce its own limits.
-        self.capabilities = Capabilities(
+
+    def capabilities(self, model: str) -> Capabilities:
+        """Everything, because a replay only serves what was already recorded.
+
+        The recording was made through the real provider, which enforced its own
+        limits at the time. Re-imposing them here would mean a replayed run could
+        refuse to serve a cassette that demonstrably exists.
+        """
+        return Capabilities(
             supports_temperature=True,
             supports_seed=True,
             supports_structured_output=True,
+            supports_thinking=True,
         )
 
     def generate(self, request: GenerationRequest) -> Generation:

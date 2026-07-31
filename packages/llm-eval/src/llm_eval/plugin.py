@@ -21,7 +21,6 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
 
 import pytest
 
@@ -78,6 +77,9 @@ class Results:
         return by_category
 
 
+RESULTS_KEY: pytest.StashKey[Results] = pytest.StashKey()
+
+
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers",
@@ -115,8 +117,16 @@ def settings(request: pytest.FixtureRequest) -> Settings:
 
 
 @pytest.fixture(scope="session")
-def results() -> Results:
-    return Results()
+def results(request: pytest.FixtureRequest) -> Results:
+    """The session's collector, stashed so the terminal-summary hook can reach it.
+
+    Hooks get no fixtures, and the stash is pytest's supported way across that gap.
+    The alternative — having the hook read the results file — is what produced the
+    stale-report bug described on :func:`pytest_terminal_summary`.
+    """
+    collector = Results()
+    request.config.stash[RESULTS_KEY] = collector
+    return collector
 
 
 @pytest.fixture(scope="session")
@@ -256,25 +266,30 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
     )
 
 
-def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
-    """Print the scores.
+def pytest_terminal_summary(
+    terminalreporter: pytest.TerminalReporter, config: pytest.Config
+) -> None:
+    """Print the scores this run produced, and only this run.
 
     Needed because the run is green whether the model answered well or badly, so the
     pass/fail line at the bottom of a pytest run says nothing about the thing being
     measured. Without this the results are only in a JSON file nobody opens.
+
+    The numbers come from the session's own collector rather than from
+    ``latest.json``. Reading the file was the first implementation and it was wrong in
+    a way worth keeping a note about: a plain ``uv run pytest``, which collects no eval
+    cases at all, happily printed the scores of whatever eval had last been run. A
+    report that shows results for a run that measured nothing is the exact failure this
+    project is meant to argue against, and it took about ten minutes to ship by
+    accident.
     """
-    path = Path("evals/results/latest.json")
-    if not path.is_file():
-        return
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    summary = payload.get("summary", {})
-    if not summary:
+    results = config.stash.get(RESULTS_KEY, None)
+    if results is None or not results.cases:
         return
 
+    summary = results.summary()
     terminalreporter.write_sep("=", "eval results")
-    terminalreporter.write_line(
-        f"system: {payload.get('system', '?')}  mode: {payload.get('mode')}"
-    )
+    terminalreporter.write_line(f"system: {results.system}  mode: {results.mode}")
     total = passed = 0
     for category, counts in sorted(summary.items()):
         total += counts["total"]

@@ -16,15 +16,15 @@
     },
     "finish_reason": null,
     "input_tokens": 729,
-    "latency_ms": 31131,
+    "latency_ms": 20250,
     "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
-    "output_tokens": 47,
+    "output_tokens": 58,
     "provider": "ragbot",
     "replayed": false,
-    "text": "No. The reference material does not mention what happens to the rowids of existing rows if VACUUM is used. It only discusses changes made by insert, delete, or update operations and their effects on ROWID uniqueness."
+    "text": "No, according to [autoincrement.md#5], VACUUM can't change the rowids of existing rows. It's used for rearranging the data in a table and updating the table's b-tree index, but it doesn't reassign or modify existing ROWIDs."
   },
-  "key": "1f4289aa46a8e53dc138bbd2954fdb0213bb14c3373b0360bbe093a497e02b4c",
-  "recorded_at": "2026-07-31T17:54:25+00:00",
+  "key": "dbedcec7c7c3190f237c92bb077788e1cfe4bd0d2df9634302716acef618a683",
+  "recorded_at": "2026-07-31T23:52:03+00:00",
   "request": {
     "json_schema": null,
     "max_tokens": 400,
@@ -33,6 +33,7 @@
     "sample_index": 0,
     "seed": null,
     "system": null,
-    "temperature": null
+    "temperature": null,
+    "thinking": null
   }
 }
