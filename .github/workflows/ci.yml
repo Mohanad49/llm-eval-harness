@@ -66,3 +66,11 @@ jobs:
           name: junit-unit
           path: junit-unit.xml
           if-no-files-found: error
+
+  # There is deliberately no job running the eval suite yet. It would replay
+  # cassettes and needs no model, so it *could* run here — but the recorded set is
+  # currently partial, and a replay miss fails the run by design. Adding the job now
+  # would mean either a red build or narrowing it to the handful of recorded cases,
+  # and a green eval job that silently covers six of forty-five cases is worse than
+  # no eval job at all. It lands when the cassettes are complete.
+

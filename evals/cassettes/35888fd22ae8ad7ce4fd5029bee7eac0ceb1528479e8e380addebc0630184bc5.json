@@ -1,0 +1,38 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.6936,
+        0.6492,
+        0.6385
+      ],
+      "retrieved": [
+        "upsert.md#5",
+        "upsert.md#4",
+        "upsert.md#2"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 671,
+    "latency_ms": 28745,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 61,
+    "provider": "ragbot",
+    "replayed": false,
+    "text": "The provided reference material does not contain information on creating a partitioned table in PostgreSQL. The reference material is specifically about SQLite, and it seems that there might be some confusion with PostgreSQL. If you'd like to know how to create a partitioned table in SQLite instead, I can try to help."
+  },
+  "key": "35888fd22ae8ad7ce4fd5029bee7eac0ceb1528479e8e380addebc0630184bc5",
+  "recorded_at": "2026-07-31T17:55:23+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How do I create a partitioned table in PostgreSQL?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null
+  }
+}

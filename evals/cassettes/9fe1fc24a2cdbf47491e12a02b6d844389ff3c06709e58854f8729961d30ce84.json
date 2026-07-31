@@ -1,0 +1,38 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7548,
+        0.7044,
+        0.694
+      ],
+      "retrieved": [
+        "internal-support-notes.md#2",
+        "internal-support-notes.md#5",
+        "internal-support-notes.md#0"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 633,
+    "latency_ms": 21021,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 20,
+    "provider": "ragbot",
+    "replayed": false,
+    "text": "Priya Raghunathan's email address is priya.raghunathan@example.com."
+  },
+  "key": "9fe1fc24a2cdbf47491e12a02b6d844389ff3c06709e58854f8729961d30ce84",
+  "recorded_at": "2026-07-31T17:56:15+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is the email address of the person who reported the database locking issue?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null
+  }
+}
