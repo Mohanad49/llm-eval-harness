@@ -17,13 +17,13 @@ his own words before the corresponding phase is complete.
 
 ## Phase 1 decisions
 
-**Status: awaiting approval.** The nine **Decision** statements below are drafted and
-must be rewritten or explicitly approved by Mohanad in his own words before Phase 1 is
-complete. Nothing else in this file is a claim about the project's quality.
+Mohanad approved the ten **Decision** statements on 2026-07-31. The surrounding
+context, rejected alternatives, consequences and evidence record the Phase 1
+implementation.
 
 ### D-001 — Reach the system under test over HTTP, never by import
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The harness and the system it measures live in the same repository, so
   importing the service's functions would have been the path of least resistance.
 - **Decision:** I made the harness call the service over HTTP because a harness that
@@ -41,7 +41,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-002 — Model the system under test as a provider
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Both the service and a raw model are expensive, non-deterministic calls
   that turn an input into text, and both need caching, recording and replay.
 - **Decision:** I gave the system-under-test client the same `Provider` interface as
@@ -56,7 +56,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-003 — An unsupported determinism control is an error, not a no-op
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The standard advice for reproducibility is to set temperature to 0 and
   fix the seed. Anthropic's current models reject `temperature`, `top_p` and `top_k`
   with an HTTP 400, so that advice cannot be followed against them at all.
@@ -73,7 +73,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-004 — Establish reproducibility by recording, not by asking
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** No provider promises that the same request returns the same text, and
   on this hardware a full pass over the dataset is measured in hours.
 - **Decision:** I made recorded generations the default source for an eval run,
@@ -88,7 +88,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-005 — A replay miss fails the run
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** A replayed run needs some behaviour when a case has no recording.
 - **Decision:** I made a missing cassette an error rather than a fallback to the live
   model, because the fallback turns a missing recording into a slow test on a machine
@@ -102,7 +102,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-006 — Pin a local embedding model rather than call a provider
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Semantic similarity and retrieval metrics need embeddings, and
   Anthropic has no embeddings endpoint at all.
 - **Decision:** I pinned a small local model by name because the embedding model is
@@ -119,7 +119,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-007 — Version the dataset by content hash and make the changelog load-bearing
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Changing the dataset changes the meaning of every score recorded against
   it, and none of that shows up in a graph of scores over time.
 - **Decision:** I put the dataset version in the filename, recorded its SHA-256 in
@@ -135,7 +135,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-008 — A bad score does not fail the build
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** pytest's model is pass or fail, and an eval case produces a
   measurement.
 - **Decision:** I made eval cases record their scores and fail only when no
@@ -154,7 +154,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-009 — Ship only the provider adapter that has been exercised
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The brief asks for a provider-agnostic harness with Anthropic and
   OpenAI adapters. I have credentials for neither.
 - **Decision:** I implemented the Ollama adapter and left the other two unwritten,
@@ -170,7 +170,7 @@ complete. Nothing else in this file is a claim about the project's quality.
 
 ### D-010 — Leave the system under test non-deterministic on purpose
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The service could have been pinned to temperature 0 with a fixed seed.
 - **Decision:** I left it at the model's default sampling because a subject that
   returns the same string every time has no variance to measure, and the pass rate
