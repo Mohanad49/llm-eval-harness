@@ -36,7 +36,7 @@ sut:
 # the full dataset takes minutes to hours, so making replay the default is what keeps
 # the suite runnable during development and in CI.
 eval:
-	@LLM_EVAL_PROVIDER=replay uv run pytest evals -p no:cacheprovider
+	@LLM_EVAL_MODE=replay uv run pytest evals -p no:cacheprovider
 
 eval-live:
-	@LLM_EVAL_PROVIDER=record uv run pytest evals -p no:cacheprovider
+	@LLM_EVAL_MODE=record uv run pytest evals -p no:cacheprovider

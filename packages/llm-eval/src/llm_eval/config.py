@@ -1,0 +1,45 @@
+"""Runtime configuration for an eval run.
+
+The setting that matters is ``mode``, and it defaults to ``replay`` on purpose. The
+obvious default is to call the model, and it is the wrong one here: a fresh checkout,
+a fork, or a CI runner has no model, and a suite whose default behaviour is to hang
+for an hour and then fail is a suite nobody runs twice.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Mode = Literal["replay", "record", "live"]
+
+
+class Settings(BaseSettings):
+    """Environment-driven settings, all prefixed ``LLM_EVAL_``."""
+
+    model_config = SettingsConfigDict(env_prefix="LLM_EVAL_", env_file=".env", extra="ignore")
+
+    # replay — serve recorded cassettes; a miss fails the run.
+    # record — call the system under test and commit what it said.
+    # live   — call it, cache locally, commit nothing.
+    mode: Mode = "replay"
+
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_timeout_s: float = 600.0
+
+    sut_url: str = "http://127.0.0.1:8099"
+    sut_timeout_s: float = 600.0
+
+    # Relative to the working directory, which is the repository root for every
+    # documented entry point (`make eval`, `uv run pytest`). Absolute paths work if a
+    # caller needs them.
+    cassettes: Path = Path("evals/cassettes")
+    cache: Path = Path(".llm-eval-cache")
+    datasets: Path = Path("evals/datasets")
+    results: Path = Path("evals/results")
+
+
+def load_settings() -> Settings:
+    return Settings()
