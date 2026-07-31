@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Local generation cache. Derived and machine-specific: re-running an eval
+# rebuilds it. Cassettes under evals/cassettes/ are the opposite — recorded
+# evidence, deliberately committed — so they are not covered by this.
+.llm-eval-cache/
+
+# Embedding model weights, downloaded on first use and pinned by name in config.
+.fastembed-cache/
+
+# Run output
+evals/results/
+junit-*.xml
+coverage.xml
+.coverage
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Local configuration
+.env
+.env.*
+!.env.example

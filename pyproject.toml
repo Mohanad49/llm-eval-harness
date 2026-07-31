@@ -1,0 +1,50 @@
+[project]
+name = "llm-eval-harness"
+version = "0.1.0"
+description = "Evaluation and prompt-regression harness for LLM-powered features, built on pytest."
+requires-python = ">=3.12"
+dependencies = ["llm-eval", "ragbot"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+llm-eval = { workspace = true }
+ragbot = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "mypy>=1.14",
+    "ruff>=0.9",
+    "hypothesis>=6.163",
+    "types-jsonschema>=4.23",
+]
+
+# Lint, type and test configuration lives at the workspace root rather than in each
+# package. Both packages are held to the same standard, and duplicating the rules
+# invites them to drift apart silently — the second copy is the one nobody updates.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+# Third-party packages that ship no type information. Listed one by one instead of
+# switching off the global check, so strict mode stays honest about our own code.
+[[tool.mypy.overrides]]
+module = ["fastembed.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["packages/llm-eval/tests", "packages/ragbot/tests"]
+addopts = "-q"

@@ -1,0 +1,42 @@
+SHELL := /usr/bin/env bash
+
+.PHONY: help install lint typecheck test validate sut eval eval-live
+
+help:
+	@printf '%s\n' \
+	  'make install     Sync the workspace and its dev dependencies' \
+	  'make lint        ruff' \
+	  'make typecheck   mypy --strict over both packages' \
+	  'make test        Unit tests (hermetic, no model calls)' \
+	  'make validate    lint + typecheck + test' \
+	  'make sut         Run the system under test on :8099' \
+	  'make eval        Run the eval suite from cassettes (no model calls)' \
+	  'make eval-live   Run the eval suite against a live model and record cassettes'
+
+install:
+	@uv sync --all-extras
+
+lint:
+	@uv run ruff check .
+	@uv run ruff format --check .
+
+typecheck:
+	@uv run mypy --strict packages/llm-eval/src
+	@uv run mypy --strict packages/ragbot/src
+
+test:
+	@uv run pytest
+
+validate: lint typecheck test
+
+sut:
+	@uv run uvicorn ragbot.app:app --host 127.0.0.1 --port 8099
+
+# The default eval run replays recorded generations. On this hardware a live run of
+# the full dataset takes minutes to hours, so making replay the default is what keeps
+# the suite runnable during development and in CI.
+eval:
+	@LLM_EVAL_PROVIDER=replay uv run pytest evals -p no:cacheprovider
+
+eval-live:
+	@LLM_EVAL_PROVIDER=record uv run pytest evals -p no:cacheprovider

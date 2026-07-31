@@ -1,0 +1,28 @@
+[project]
+# The system under test, not the portfolio piece. It exists so the harness has
+# something real and imperfect to measure, and is kept deliberately small.
+name = "ragbot"
+version = "0.1.0"
+description = "A minimal RAG question-answering service over a fixed document corpus."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "httpx>=0.28",
+    "fastembed>=0.5",
+    # onnxruntime shipped its last macOS x86_64 wheel in 1.23.2 and is Linux, Windows
+    # and Apple-silicon only from 1.24 on. This project is developed on an Intel Mac,
+    # so the ceiling is pinned for that platform alone; CI runs on linux-x86_64 and
+    # resolves freely. Without the marker the lock is unusable on the machine the
+    # corpus is actually indexed on.
+    "onnxruntime<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ragbot"]
