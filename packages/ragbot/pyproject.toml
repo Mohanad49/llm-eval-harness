@@ -12,6 +12,9 @@ dependencies = [
     "pydantic-settings>=2.7",
     "httpx>=0.28",
     "fastembed>=0.5",
+    # Imported directly by the retrieval index, so it is declared rather than
+    # inherited from fastembed.
+    "numpy>=2.0",
     # onnxruntime shipped its last macOS x86_64 wheel in 1.23.2 and is Linux, Windows
     # and Apple-silicon only from 1.24 on. This project is developed on an Intel Mac,
     # so the ceiling is pinned for that platform alone; CI runs on linux-x86_64 and
