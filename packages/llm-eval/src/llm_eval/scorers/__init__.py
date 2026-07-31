@@ -1,1 +1,29 @@
-"""scorers."""
+"""Scorers: the things that turn an answer into a number.
+
+Importing this package registers every built-in scorer, so `get_scorer` works without
+the caller knowing which module a scorer lives in.
+"""
+
+from llm_eval.scorers import offline as _offline
+from llm_eval.scorers.base import (
+    Score,
+    Scorer,
+    ScorerError,
+    get_scorer,
+    register,
+    registered,
+)
+from llm_eval.scorers.offline import normalise, score_forbidden
+
+__all__ = [
+    "Score",
+    "Scorer",
+    "ScorerError",
+    "get_scorer",
+    "normalise",
+    "register",
+    "registered",
+    "score_forbidden",
+]
+
+del _offline

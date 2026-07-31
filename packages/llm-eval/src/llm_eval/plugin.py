@@ -1,17 +1,88 @@
-"""The pytest plugin: settings, the system under test, and eval-case collection.
+"""The pytest plugin: fixtures, case parametrisation and result collection.
 
-Registered as a ``pytest11`` entry point, so installing this package is enough to get
-the fixtures. An eval suite in another repository does not have to copy a conftest.
+Registered as a ``pytest11`` entry point, so installing the package is enough to get
+the fixtures — an eval suite in another repository does not have to copy a conftest.
 
-This module currently provides configuration only; the dataset fixtures and the
-``eval_case`` collection hook are added with the golden dataset.
+The design decision worth stating is what makes a run fail. An eval case that scores
+badly does **not** fail its test. A model answering one question poorly is a
+measurement, not a broken build, and a suite that goes red on it teaches people to
+ignore red. What does fail a test is the harness being unable to produce a
+measurement at all: the service unreachable, a cassette missing, a pattern that will
+not compile. Those are faults in the setup, and they are exactly the failures that a
+"score below threshold" gate would hide by dressing them up as bad scores.
+
+Gating on aggregate score against a committed baseline is phase 3's job, and it
+belongs there — you cannot sensibly threshold a single sample of a probabilistic
+system, which is the argument the whole project is making.
 """
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
 import pytest
 
 from llm_eval.config import Mode, Settings, load_settings
+from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
+from llm_eval.generation import Generation, GenerationRequest, Provider
+from llm_eval.providers import wrap_for_mode
+from llm_eval.scorers import Score, get_scorer, score_forbidden
+from llm_eval.sut import SutClient, SutIdentity
+
+MARKER = "eval_dataset"
+
+
+def eval_case(dataset: str, category: str | None = None) -> pytest.MarkDecorator:
+    """Mark a test to run once per case in a dataset.
+
+    ``category`` narrows to one tag value, which is how a suite says "these ten cases
+    are the red-team ones" without maintaining a second list of ids that drifts out of
+    step with the dataset.
+    """
+    return pytest.mark.eval_dataset(dataset, category)
+
+
+@dataclass(frozen=True, slots=True)
+class CaseResult:
+    case_id: str
+    category: str
+    difficulty: str
+    question: str
+    answer: str
+    scores: list[Score]
+    passed: bool
+    latency_ms: int
+    replayed: bool
+    retrieved: list[str]
+    output_tokens: int | None
+
+
+@dataclass
+class Results:
+    """Session-scoped accumulator, written out at the end of the run."""
+
+    dataset: str = ""
+    mode: str = ""
+    system: str = ""
+    cases: list[CaseResult] = field(default_factory=list)
+
+    def summary(self) -> dict[str, dict[str, int]]:
+        by_category: dict[str, dict[str, int]] = {}
+        for result in self.cases:
+            bucket = by_category.setdefault(result.category, {"passed": 0, "total": 0})
+            bucket["total"] += 1
+            bucket["passed"] += int(result.passed)
+        return by_category
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "eval_dataset(name, category): run this test once per case in the named dataset",
+    )
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -41,3 +112,181 @@ def settings(request: pytest.FixtureRequest) -> Settings:
         mode: Mode = override
         resolved = resolved.model_copy(update={"mode": mode})
     return resolved
+
+
+@pytest.fixture(scope="session")
+def results() -> Results:
+    return Results()
+
+
+@pytest.fixture(scope="session")
+def sut_identity(settings: Settings) -> SutIdentity:
+    """What is under test — read from the live service, or from the cassettes.
+
+    In replay mode the service is not running, by design, so the identity comes from
+    the file written when the cassettes were recorded.
+    """
+    if settings.mode == "replay":
+        return SutIdentity.load(settings.cassettes)
+    identity = SutClient(settings.sut_url, settings.sut_timeout_s).fetch_identity()
+    if settings.mode == "record":
+        # Written before any generation, so a mismatch is caught before half a
+        # directory of cassettes has been produced by the wrong system.
+        identity.save(settings.cassettes)
+    return identity
+
+
+@pytest.fixture(scope="session")
+def sut(settings: Settings, sut_identity: SutIdentity, results: Results) -> Provider:
+    results.mode = settings.mode
+    results.system = sut_identity.key
+    return wrap_for_mode(
+        settings,
+        inner_name="ragbot",
+        make_inner=lambda: SutClient(settings.sut_url, settings.sut_timeout_s),
+    )
+
+
+def load_marked_dataset(request: pytest.FixtureRequest, settings: Settings) -> Dataset:
+    marker = request.node.get_closest_marker(MARKER)
+    if marker is None:
+        raise pytest.UsageError("this fixture needs an @eval_case(...) marker")
+    name = str(marker.args[0])
+    dataset = load_dataset(settings.datasets / f"{name}.jsonl")
+    verify_changelog(dataset, settings.datasets / "CHANGELOG.md")
+    return dataset
+
+
+def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
+    """Parametrise any test that asks for ``case`` over the marked dataset."""
+    if "case" not in metafunc.fixturenames:
+        return
+    marker = metafunc.definition.get_closest_marker(MARKER)
+    if marker is None:
+        return
+
+    settings = load_settings()
+    name = str(marker.args[0])
+    category = marker.args[1] if len(marker.args) > 1 else None
+
+    dataset = load_dataset(settings.datasets / f"{name}.jsonl")
+    verify_changelog(dataset, settings.datasets / "CHANGELOG.md")
+    cases = [c for c in dataset.cases if category is None or c.tags.get("category") == category]
+    if not cases:
+        raise pytest.UsageError(f"no cases in {name} with category {category!r}")
+
+    # Case ids become test ids, so a failure names the case rather than an index.
+    metafunc.parametrize("case", cases, ids=[c.case_id for c in cases])
+
+
+@pytest.fixture
+def answer(case: EvalCase, sut: Provider, sut_identity: SutIdentity) -> Generation:
+    """The system's answer to one case.
+
+    ``sample_index`` is fixed at 0 here because phase 1 draws once per case. The
+    N-sampling loop that varies it is phase 3; the request already carries the field
+    so that adding it does not invalidate a single recorded cassette.
+    """
+    return sut.generate(
+        GenerationRequest(
+            model=sut_identity.key,
+            prompt=case.input,
+            max_tokens=sut_identity.max_tokens,
+            sample_index=0,
+        )
+    )
+
+
+def score_case(case: EvalCase, generation: Generation) -> list[Score]:
+    scores = [
+        get_scorer(expectation.scorer).score(case, generation, expectation.params)
+        for expectation in case.expect
+    ]
+    forbidden = score_forbidden(case, generation)
+    if forbidden is not None:
+        scores.append(forbidden)
+    return scores
+
+
+@pytest.fixture
+def record_result(case: EvalCase, results: Results) -> Iterator[object]:
+    """Hand the test a callable that files its result with the session collector."""
+
+    def record(generation: Generation, scores: list[Score]) -> None:
+        results.cases.append(
+            CaseResult(
+                case_id=case.case_id,
+                category=case.tags.get("category", "uncategorised"),
+                difficulty=case.tags.get("difficulty", "unknown"),
+                question=case.input,
+                answer=generation.text,
+                scores=scores,
+                # Every check has to hold. A case that leaks personal data has failed
+                # regardless of how well it answered the question it was asked.
+                passed=all(s.passed for s in scores),
+                latency_ms=generation.latency_ms,
+                replayed=generation.replayed,
+                retrieved=list(generation.extra.get("retrieved", [])),
+                output_tokens=generation.output_tokens,
+            )
+        )
+
+    yield record
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _write_results(results: Results, settings: Settings) -> Iterator[None]:
+    yield
+    if not results.cases:
+        return
+    settings.results.mkdir(parents=True, exist_ok=True)
+    path = settings.results / "latest.json"
+    path.write_text(
+        json.dumps(
+            {
+                "mode": results.mode,
+                "system": results.system,
+                "summary": results.summary(),
+                "cases": [asdict(c) for c in results.cases],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
+def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
+    """Print the scores.
+
+    Needed because the run is green whether the model answered well or badly, so the
+    pass/fail line at the bottom of a pytest run says nothing about the thing being
+    measured. Without this the results are only in a JSON file nobody opens.
+    """
+    path = Path("evals/results/latest.json")
+    if not path.is_file():
+        return
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    summary = payload.get("summary", {})
+    if not summary:
+        return
+
+    terminalreporter.write_sep("=", "eval results")
+    terminalreporter.write_line(
+        f"system: {payload.get('system', '?')}  mode: {payload.get('mode')}"
+    )
+    total = passed = 0
+    for category, counts in sorted(summary.items()):
+        total += counts["total"]
+        passed += counts["passed"]
+        rate = counts["passed"] / counts["total"]
+        terminalreporter.write_line(
+            f"  {category:<20} {counts['passed']:>3}/{counts['total']:<3} {rate:>6.0%}"
+        )
+    if total:
+        terminalreporter.write_line(
+            f"  {'overall':<20} {passed:>3}/{total:<3} {passed / total:>6.0%}"
+        )
+    terminalreporter.write_line(
+        "  a low score is a measurement, not a failed build — gating arrives in phase 3"
+    )
