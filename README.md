@@ -15,7 +15,7 @@ imperfect, to measure.
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Corpus, system under test, provider layer, versioned golden dataset, pytest integration | Implemented |
-| 2 | Scorers | Partial — the four offline scorers only |
+| 2 | Scorers | Implemented — but the judge is **not validated**, see below |
 | 3 | N-sampling, per-case thresholds, variance reporting, reproducibility controls | Planned |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Partial — prompts are versioned; nothing compares them yet |
 | 5 | Adversarial and red-team suite | Planned |
@@ -23,22 +23,39 @@ imperfect, to measure.
 
 ### Scorers
 
-| Scorer | Status |
-|---|---|
-| `exact_match`, `normalised_match`, `regex`, `json_schema_valid` | Implemented, unit-tested |
-| `must_not_contain` guardrail | Implemented, applied to every case that declares one |
-| `semantic_similarity`, `groundedness`, `retrieval_precision_at_k` | Planned |
-| `llm_as_judge` | Planned, and blocked on judge validation — see below |
-| `refusal_check` | Planned |
+| Scorer | Needs a model | Status |
+|---|---|---|
+| `exact_match`, `normalised_match`, `regex`, `json_schema_valid` | no | Implemented, unit-tested |
+| `must_not_contain` guardrail | no | Implemented, applied to every case that declares one |
+| `retrieval_precision_at_k`, `retrieval_hit` | no | Implemented, document-level relevance |
+| `semantic_similarity` | embeddings | Implemented; no default threshold, by design |
+| `llm_as_judge`, `refusal_check`, `groundedness` | judge | Implemented, **unvalidated** |
 
-**No judge exists yet, and none will ship unvalidated.** A judge model that has not
-been measured against human labels is a test nobody has written: it produces numbers
-with no known error rate. The labelling pass that would establish that rate has not
-been done, so no rubric-scored figures appear anywhere in this repository.
+There is deliberately no `recall_at_k`. See `scorers/retrieval.py` for why a
+document-level recall would move for reasons that have nothing to do with the
+retriever.
 
-There are no aggregate scores, judge-agreement figures, or regression numbers claimed
-here. The cassettes under `evals/cassettes/` are recordings of what one small local
-model actually said, and are evidence of that and nothing more.
+### The judge is not validated, and nothing pretends otherwise
+
+A judge model is a measuring instrument. One that has not been checked against human
+labels produces numbers with no known error rate, which is worse than no numbers,
+because uncalibrated numbers still end up in reports.
+
+The machinery to establish that rate is built — `llm-eval judge`, `llm-eval label`,
+`llm-eval agreement`, with Cohen's kappa and a Wilson interval — and the labelling pass
+has not been run. **So no rubric-scored figure, judge-agreement figure or aggregate
+regression number appears anywhere in this repository.** The cassettes under
+`evals/cassettes/` are recordings of what one small local model actually said. They are
+evidence of that, and of nothing else.
+
+Two choices made before any labelling exists, so that they cannot be tuned afterwards
+to flatter the result:
+
+- The judge's pass threshold is fixed at 4 of 5, in `judge.py`, chosen before a single
+  label was collected. Picking the cut that maximises agreement after seeing the labels
+  is fitting the instrument to its own validation set.
+- The judge runs a different model family from the system under test — qwen3 grading
+  llama3.2 — so it is not grading its own output or sharing a blind spot with it.
 
 ### Provider support
 
@@ -88,6 +105,26 @@ make eval-live   Run the eval suite against a live model and record cassettes
 `make validate` makes no model calls. `make eval` makes no model calls either — it
 replays recorded generations, which is what keeps the suite usable in CI and on a
 laptop. Only `make eval-live` talks to a model.
+
+### Validating the judge
+
+Three commands, and the order is part of the method:
+
+```bash
+llm-eval judge     --dataset sqlite-qa.v2 --dimension refusal
+llm-eval label     --dataset sqlite-qa.v2 --dimension refusal --labeller "your name"
+llm-eval agreement --dataset sqlite-qa.v2 --dimension refusal
+```
+
+Judge first, then label. The labelling prompt never shows the judge's verdict, even
+though by then it has one on disk: a person who has just read "the judge said this
+refused" labels differently from one who has not, and the agreement figure would then
+be measuring the anchoring rather than the judge.
+
+Every label records the SHA-256 of the exact answer it was made against. Re-record the
+system and those labels stop applying — `agreement` reports them as discarded rather
+than counting them, because agreement computed between a judge and a human who were
+reading different text is a fabricated number arrived at by accident.
 
 ### Run modes
 

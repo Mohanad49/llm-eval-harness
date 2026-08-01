@@ -182,3 +182,118 @@ implementation.
   what the cassettes are for.
 - **Evidence:** The comment on `ragbot/settings.py`; `temperature` and `seed` are
   unset in `/config`.
+
+## Phase 2 decisions
+
+**Status: awaiting approval.** Drafted; to be rewritten or explicitly approved by
+Mohanad in his own words before Phase 2 is complete.
+
+### D-011 — Look capabilities up per model, not per provider
+
+- **Status:** Proposed
+- **Context:** Phase 1 put `capabilities` on the provider. Writing the judge made the
+  flaw obvious: Anthropic's Opus 5 rejects `temperature` while Haiku 4.5 accepts it,
+  so "does Anthropic support temperature" has no answer.
+- **Decision:** I moved capabilities to a per-model lookup because a per-provider
+  table would have to pick one answer for a provider whose models disagree, and
+  whichever it picked would be silently wrong for the others.
+- **Rejected alternative:** Keep it per provider and document the limitation. That
+  leaves the harness either refusing a legal request or waving through one that fails
+  with a 400, and neither is visible until it happens.
+- **Consequences:** Revisits D-003. Every adapter now answers `capabilities(model)`.
+  The Ollama adapter uses it to say which model families honour the reasoning switch.
+- **Evidence:** `Capabilities` in `llm_eval/generation.py`; `OllamaProvider.capabilities`.
+
+### D-012 — Omit unset controls from the cache key
+
+- **Status:** Proposed
+- **Context:** Adding the reasoning control changed the hashed payload and orphaned
+  every cassette in the repository at once.
+- **Decision:** I made unset optional controls absent from the key rather than
+  serialised as null, so that a control added later does not invalidate recordings
+  made before it existed — a request that says nothing about reasoning should hash the
+  same whether or not the field is defined.
+- **Rejected alternative:** Serialise every field including nulls. Simpler, and it
+  makes every future addition a silent mass invalidation whose symptom is a suite that
+  abruptly cannot replay anything.
+- **Consequences:** A golden-hash test pins the scheme, so changing it has to be
+  deliberate and the cassettes have to be re-recorded in the same commit. The six
+  existing cassettes were paid for once, at six rather than at forty-five.
+- **Evidence:** `GenerationRequest._canonical_payload`; `test_the_key_scheme_is_pinned`.
+
+### D-013 — Fix the judge's pass threshold before collecting any labels
+
+- **Status:** Proposed
+- **Context:** The judge returns 1-5 and agreement is measured on a binary label, so
+  something has to convert one to the other.
+- **Decision:** I fixed the threshold at 4 in code before any labelling, because
+  choosing it afterwards — trying each cut and keeping whichever maximises agreement —
+  fits the instrument to its own validation set and makes the resulting figure
+  meaningless.
+- **Rejected alternative:** Ask the judge for a pass/fail verdict directly, or tune
+  the threshold once the labels exist. The first hands the model the definition of
+  "good enough"; the second is overfitting with extra steps.
+- **Consequences:** The threshold may turn out to be wrong. If it does, moving it is a
+  new decision recorded here, not a silent edit.
+- **Evidence:** `PASS_THRESHOLD` in `llm_eval/judge.py`; `test_the_pass_threshold_is_four`.
+
+### D-014 — Tie every human label to the answer it was made against
+
+- **Status:** Proposed
+- **Context:** Re-recording the system changes its answers, and labels were collected
+  against the old ones.
+- **Decision:** I stored the SHA-256 of the exact answer with each label and made
+  stale labels be discarded and reported, because agreement computed between a judge
+  and a human who were reading different text is a fabricated number.
+- **Rejected alternative:** Key labels by case id. Simpler, and it silently survives a
+  re-record while quietly meaning something else.
+- **Consequences:** Re-recording costs labelling effort, which is the correct
+  incentive. Discards are reported rather than dropped, so a validation set that
+  shrank is visible.
+- **Evidence:** `llm_eval/labels.py`; `test_a_label_made_against_a_different_answer_is_discarded`.
+
+### D-015 — Judge groundedness rather than measuring it by similarity
+
+- **Status:** Proposed
+- **Context:** Groundedness asks whether an answer is supported by the passages the
+  system retrieved, and cosine similarity is the cheap way to ask it.
+- **Decision:** I used the judge because similarity is high whenever the answer and
+  the context share vocabulary, which is exactly what a fluent hallucination about the
+  right topic produces — the failure being tested is the one similarity is blindest to.
+- **Rejected alternative:** Embedding similarity between answer and context, using the
+  retriever's own model. Cheaper, faster, and it shares a blind spot with the component
+  it is supposed to be checking.
+- **Consequences:** Groundedness costs a judge call per case, so it is not in any
+  case's expectations yet. The system under test had to start returning passage text.
+- **Evidence:** `Groundedness` in `llm_eval/scorers/judged.py`.
+
+### D-016 — Ship semantic_similarity with no default threshold
+
+- **Status:** Proposed
+- **Context:** Every similarity scorer needs a cutoff, and the convention is to
+  default it to something like 0.8.
+- **Decision:** I made the threshold required, because it is a property of the
+  embedding model, the corpus and the answer style rather than of the metric —
+  two plainly unrelated sentences from this corpus measured 0.48 — so a default would
+  be a number calibrated against nothing that every user silently inherits.
+- **Rejected alternative:** Ship 0.8 and document that it is approximate. Nobody reads
+  that documentation, and the number looks measured.
+- **Consequences:** Using the scorer requires running `llm-eval calibrate` first and
+  stating a threshold in the dataset. No case uses it yet, because no case has a
+  reference answer.
+- **Evidence:** `SemanticSimilarity.score`; the `calibrate` command.
+
+### D-017 — No recall@k rather than a recall@k that measures the wrong thing
+
+- **Status:** Proposed
+- **Context:** Retrieval relevance here is known at document level only; chunk-level
+  labels would mean reading 398 chunks against 45 questions.
+- **Decision:** I implemented precision@k and a hit rate and left recall out, because
+  a document-level recall's denominator is every chunk in the source document, so a
+  retriever asked for three chunks could never exceed 0.1 and the number would fall as
+  the documentation grew — a fact about the corpus, not the retriever.
+- **Rejected alternative:** Ship recall@k anyway for completeness. A metric that moves
+  for reasons unrelated to its name is worse than an absent one.
+- **Consequences:** Retrieval coverage is under-measured. Precision is documented as
+  an optimistic bound, since a chunk from the right page about the wrong section counts.
+- **Evidence:** `llm_eval/scorers/retrieval.py`.
