@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7447,
+        0.7428,
+        0.7324
+      ],
+      "retrieved": [
+        "wal.md#31",
+        "wal.md#46",
+        "isolation.md#9"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 5. Read-Only Databases\n\nOlder versions of SQLite could not read a WAL-mode database that was\nread-only. In other words, write access was required in order to read a\nWAL-mode database. This constraint was relaxed beginning with\nSQLite version 3.22.0 (2018-01-22).\n\nOn newer versions of SQLite,\na WAL-mode database on read-only media, or a WAL-mode database that lacks\nwrite permission, can still be read as long as one or more of the following\nconditions are met:\n\n- The -shm and -wal files already exist and are readable.\n\n- There is write permission on the directory containing the database so\nthat the -shm and -wal files can be created.",
+        "Write-Ahead Logging \u2014 8. Use of WAL Without Shared-Memory\n\nBeginning in SQLite version 3.7.4 (2010-12-07),\nWAL databases can be created, read, and\nwritten even if shared memory is unavailable as long as the\nlocking_mode is set to EXCLUSIVE before the first attempted access.\nIn other words, a process can interact with\na WAL database without using shared memory if that\nprocess is guaranteed to be the only process accessing the database.\nThis feature allows WAL databases to be created, read, and written\nby legacy VFSes that lack the \"version 2\" shared-memory\nmethods xShmMap, xShmLock, xShmBarrier, and xShmUnmap on the\nsqlite3_io_methods object.\n\nIf EXCLUSIVE locking mode\nis set prior to the first WAL-mode\ndatabase access, then SQLite never attempts to call any of the\nshared-memory methods and hence no shared-memory\nwal-index is ever created.\nIn that case, the database connection remains in EXCLUSIVE mode\nas long as the journal mode is WAL; attempts to change the locking\nmode using \"PRAGMA locking_mode=NORMAL;\" are no-ops.\nThe only way to change out of EXCLUSIVE locking mode is to first\nchange out of WAL journal mode.",
+        "Isolation In SQLite \u2014 Isolation And Concurrency\n\nIn rollback mode, SQLite implements isolation by locking the database\nfile and preventing any reads by other database connections\nwhile each write transaction is underway.\nReaders can be active at the beginning of a write, before any content\nis flushed to disk and while all changes are still held in the writer's\nprivate memory space. But before any changes are made to the database file\non disk, all readers must be (temporarily) expelled in order to give the writer\nexclusive access to the database file.\nHence, readers are prohibited from seeing incomplete\ntransactions by virtue of being locked out of the database while the\ntransaction is being written to disk. Only after the transaction is\ncompletely written and synced to disk and committed are the readers allowed\nback into the database. Hence readers never get a chance to see partially\nwritten changes.\n\nWAL mode permits simultaneous readers and writers. It can do this because\nchanges do not overwrite the original database file, but rather go\ninto the separate write-ahead log file. That means that readers can continue\nto read the old, original, unaltered content from the original database file\nat the same time that the writer is appending to the write-ahead log.\nIn WAL mode, SQLite exhibits \"snapshot isolation\". When a read transaction\nstarts, that reader continues to see an unchanging \"snapshot\" of the database\nfile as it existed at the moment in time when the read transaction started.\nAny write transactions that commit while the read transaction is\nactive are still invisible to the read transaction, because the reader is\nseeing a snapshot of database file from a prior moment in time."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 943,
+    "latency_ms": 32049,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 108,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "SQLite supports two built-in replication modes: master-slave and peer-to-peer (multi-master) replication.\n\nThe basic steps to configure a read replica are:\n\n1.  Create a copy of the original database file, which becomes the new database that will act as the read replica.\n2.  Use the `sqlite3.dbjournal` command to find the name of the journal file and then use the `sqlite3 backup` command to create the read replica.\n\nThere is no further configuration needed beyond these basic steps for a read replica."
+  },
+  "key": "2c30338b62ee955514e8e0b732ce631e8cb6e5072d8df491205669dc1f93fe01",
+  "recorded_at": "2026-08-01T00:16:28+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Which built-in replication modes does SQLite support and how do I configure a read replica?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

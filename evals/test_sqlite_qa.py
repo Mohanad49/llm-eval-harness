@@ -9,6 +9,14 @@ answered well; a bad answer is recorded and reported, not raised. They assert th
 measurement was actually produced: that an answer came back, and that every scorer the
 case asked for ran. A green run here means "the evaluation happened", and the scores
 printed at the end of it are the result.
+
+**This suite runs `v1`, not `v2`.** v2 is the better dataset — every case has a rubric,
+and the open-ended ones are scored by the judge rather than by a regex that measures
+phrasing. It is not wired in here yet because judging 45 cases on this hardware takes
+hours, and a default `make eval` that either fails on missing judge verdicts or spends
+an afternoon producing them is a command nobody runs. v2 becomes this suite's dataset
+once its verdicts are recorded and committed; until then it is exercised through
+`llm-eval judge`.
 """
 
 from __future__ import annotations
