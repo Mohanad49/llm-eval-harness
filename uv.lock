@@ -625,14 +625,24 @@ dependencies = [
     { name = "typer" },
 ]
 
+[package.optional-dependencies]
+embeddings = [
+    { name = "fastembed", version = "0.7.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "fastembed", version = "0.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
+    { name = "numpy" },
+]
+
 [package.metadata]
 requires-dist = [
+    { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.5" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "jsonschema", specifier = ">=4.23" },
+    { name = "numpy", marker = "extra == 'embeddings'", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pydantic-settings", specifier = ">=2.7" },
     { name = "typer", specifier = ">=0.15" },
 ]
+provides-extras = ["embeddings"]
 
 [[package]]
 name = "llm-eval-harness"

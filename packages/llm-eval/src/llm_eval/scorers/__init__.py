@@ -6,6 +6,8 @@ the caller knowing which module a scorer lives in.
 
 from llm_eval.scorers import judged as _judged
 from llm_eval.scorers import offline as _offline
+from llm_eval.scorers import retrieval as _retrieval
+from llm_eval.scorers import similarity as _similarity
 from llm_eval.scorers.base import (
     Score,
     Scorer,
@@ -29,4 +31,4 @@ __all__ = [
     "score_forbidden",
 ]
 
-del _judged, _offline
+del _judged, _offline, _retrieval, _similarity

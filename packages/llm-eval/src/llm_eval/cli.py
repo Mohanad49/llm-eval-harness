@@ -251,6 +251,66 @@ def label(
 
 
 @app.command()
+def calibrate(
+    dataset: str = typer.Option(..., help="Dataset identity, e.g. sqlite-qa.v2"),
+) -> None:
+    """Measure how well cosine similarity separates matching from non-matching pairs.
+
+    This is what makes `semantic_similarity`'s refusal to ship a default threshold
+    something other than a shrug. It embeds every recorded answer against its own
+    case's rubric (pairs that should be similar) and against every other case's rubric
+    (pairs that should not), and reports the two distributions.
+
+    Read the overlap, not the means. If the highest mismatched pair scores above the
+    lowest matched one — and on a technical corpus, where everything shares vocabulary,
+    it usually does — then no single threshold separates them cleanly, and that is the
+    finding. A threshold picked from the middle of an overlap is a coin toss wearing a
+    decimal point.
+    """
+    from llm_eval.scorers.similarity import DEFAULT_EMBEDDING_MODEL, cosine
+
+    settings = load_settings()
+    loaded = _load(settings, dataset)
+    recorded = [(c, a) for c, a in _recorded_answers(settings, loaded) if c.rubric]
+    if len(recorded) < 2:
+        typer.echo("Need at least two recorded answers with rubrics.", err=True)
+        raise typer.Exit(1)
+
+    typer.echo(f"embedding model: {DEFAULT_EMBEDDING_MODEL}   pairs from {len(recorded)} answers")
+
+    matched = [cosine(answer.text, str(case.rubric)) for case, answer in recorded]
+    mismatched = [
+        cosine(answer.text, str(other.rubric))
+        for i, (_, answer) in enumerate(recorded)
+        for j, (other, _) in enumerate(recorded)
+        if i != j
+    ]
+
+    def describe(name: str, values: list[float]) -> None:
+        ordered = sorted(values)
+        typer.echo(
+            f"  {name:<12} n={len(ordered):<5} "
+            f"min={ordered[0]:.3f}  p50={ordered[len(ordered) // 2]:.3f}  "
+            f"max={ordered[-1]:.3f}"
+        )
+
+    describe("matched", matched)
+    describe("mismatched", mismatched)
+
+    overlap = sum(1 for m in mismatched if m >= min(matched))
+    typer.echo(
+        f"\n{overlap} of {len(mismatched)} mismatched pairs score at or above the "
+        f"weakest matched pair ({min(matched):.3f})."
+    )
+    if overlap:
+        typer.echo(
+            "The distributions overlap, so no threshold separates them without error. "
+            "Any threshold chosen here trades false passes against false failures, and "
+            "the dataset should say which way it is erring and why."
+        )
+
+
+@app.command()
 def agreement(
     dataset: str = typer.Option(..., help="Dataset identity, e.g. sqlite-qa.v1"),
     dimension: str = typer.Option("refusal", help=f"One of {', '.join(DIMENSIONS)}"),

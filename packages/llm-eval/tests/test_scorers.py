@@ -53,12 +53,15 @@ def test_every_scorer_is_registered() -> None:
         "normalised_match",
         "refusal_check",
         "regex",
+        "retrieval_hit",
+        "retrieval_precision_at_k",
+        "semantic_similarity",
     ]
 
 
 def test_unknown_scorer_lists_what_exists() -> None:
     with pytest.raises(ScorerError, match="regex"):
-        get_scorer("semantic_similarity")
+        get_scorer("vibes_check")
 
 
 class TestExactMatch:

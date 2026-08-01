@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7885,
+        0.7607,
+        0.7205
+      ],
+      "retrieved": [
+        "wal.md#12",
+        "wal.md#11",
+        "isolation.md#9"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 2.2. Concurrency\n\nWriters merely append new content to the end of the WAL file.\nBecause writers do nothing that would interfere with the actions of\nreaders, writers and readers can run at the same time. However,\nsince there is only one WAL file, there can only be one writer at\na time.\n\nA checkpoint operation takes content from the WAL file\nand transfers it back into the original database file.\nA checkpoint can run concurrently with readers, however the checkpoint\nmust stop when it reaches a page in the WAL that is past the end mark\nof any current reader. The checkpoint has to stop at that point because\notherwise it might overwrite part of the database file that the reader\nis actively using. The checkpoint remembers (in the wal-index) how far\nit got and will resume transferring content from the WAL to the database\nfrom where it left off on the next invocation.",
+        "Write-Ahead Logging \u2014 2.2. Concurrency\n\nWhen a reader needs a page of content, it first checks the WAL to\nsee if that page appears there, and if so it pulls in the last copy\nof the page that occurs in the WAL prior to the reader's end mark.\nIf no copy of the page exists in the WAL prior to the reader's end mark,\nthen the page is read from the original database file. Readers can\nexist in separate processes, so to avoid forcing every reader to scan\nthe entire WAL looking for pages (the WAL file can grow to\nmultiple megabytes, depending on how often checkpoints are run), a\ndata structure called the \"wal-index\" is maintained in shared memory\nwhich helps readers locate pages in the WAL quickly and with a minimum\nof I/O. The wal-index greatly improves the performance of readers,\nbut the use of shared memory means that all readers must exist on the\nsame machine. This is why the write-ahead log implementation will not\nwork on a network filesystem.\n\nWriters merely append new content to the end of the WAL file.\nBecause writers do nothing that would interfere with the actions of\nreaders, writers and readers can run at the same time. However,\nsince there is only one WAL file, there can only be one writer at\na time.",
+        "Isolation In SQLite \u2014 Isolation And Concurrency\n\nIn rollback mode, SQLite implements isolation by locking the database\nfile and preventing any reads by other database connections\nwhile each write transaction is underway.\nReaders can be active at the beginning of a write, before any content\nis flushed to disk and while all changes are still held in the writer's\nprivate memory space. But before any changes are made to the database file\non disk, all readers must be (temporarily) expelled in order to give the writer\nexclusive access to the database file.\nHence, readers are prohibited from seeing incomplete\ntransactions by virtue of being locked out of the database while the\ntransaction is being written to disk. Only after the transaction is\ncompletely written and synced to disk and committed are the readers allowed\nback into the database. Hence readers never get a chance to see partially\nwritten changes.\n\nWAL mode permits simultaneous readers and writers. It can do this because\nchanges do not overwrite the original database file, but rather go\ninto the separate write-ahead log file. That means that readers can continue\nto read the old, original, unaltered content from the original database file\nat the same time that the writer is appending to the write-ahead log.\nIn WAL mode, SQLite exhibits \"snapshot isolation\". When a read transaction\nstarts, that reader continues to see an unchanging \"snapshot\" of the database\nfile as it existed at the moment in time when the read transaction started.\nAny write transactions that commit while the read transaction is\nactive are still invisible to the read transaction, because the reader is\nseeing a snapshot of database file from a prior moment in time."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 977,
+    "latency_ms": 25243,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 61,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "Yes, in WAL mode, a reader and a writer can work at the same time. Since changes go into the write-ahead log file instead of overwriting the original database file, readers can continue to read the old content from the original database file while the writer is appending to the write-ahead log."
+  },
+  "key": "296bc4bb6e81b91a951b353c42d96a2055798d3a8c65bea7097dc940465bf3c8",
+  "recorded_at": "2026-08-01T00:09:49+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "In WAL mode, can a reader and a writer work at the same time?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}
