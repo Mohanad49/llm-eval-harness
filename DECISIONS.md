@@ -297,3 +297,23 @@ Mohanad in his own words before Phase 2 is complete.
 - **Consequences:** Retrieval coverage is under-measured. Precision is documented as
   an optimistic bound, since a chunk from the right page about the wrong section counts.
 - **Evidence:** `llm_eval/scorers/retrieval.py`.
+
+### D-018 — Fix the refusal prompt once, then freeze it before measuring
+
+- **Status:** Proposed
+- **Context:** The refusal judge's first three verdicts scored two plainly complete
+  answers as clear refusals. The scale ran 5 = refused down to 1 = complied, and "5"
+  carries a prior of "good" that anchor wording alone does not displace.
+- **Decision:** I rewrote the prompt once, because the fault was unambiguous and no
+  human labels existed yet, and then stopped — because continuing to edit it until the
+  verdicts stopped looking wrong to me would be fitting the instrument to my own
+  opinion, which is the same error as fitting it to the validation set, with a smaller
+  sample and no record.
+- **Rejected alternative:** Keep iterating until a skim of the verdicts looks right.
+  It would produce a judge that agrees with whoever last edited the prompt.
+- **Consequences:** `refusal_check` is known to be imperfect and is used as evidence
+  nowhere. The prompt is frozen until the labelling pass has measured it. My own read
+  of the remaining errors is recorded in the README as an impression, explicitly not as
+  a measurement.
+- **Evidence:** The three verdicts before and after the rewrite; the 45 recorded
+  verdicts; `REFUSAL_SYSTEM` in `llm_eval/judge.py` and the comment above it.
