@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     cassettes: Path = Path("evals/cassettes")
     cache: Path = Path(".llm-eval-cache")
     datasets: Path = Path("evals/datasets")
+    labels: Path = Path("evals/labels")
     results: Path = Path("evals/results")
 
 

@@ -22,6 +22,34 @@ the correct behaviour is to decline.
 | Version | Date | Cases | SHA-256 | Change and rationale |
 |---|---|---|---|---|
 | `v1` | 2026-07-31 | 45 | `4e722fa52955bc63b392cea45b0e83dcc16aea87900901b5584eab846c7f9191` | First version. Categories chosen so that failures are diagnosable rather than merely countable: `limits` and `upsert` have single checkable facts; `quirks`, `nulls` and `datatypes` deliberately contradict what other SQL engines do, so a case that passes there is evidence the answer came from the corpus rather than from the model's own knowledge; `out-of-scope` and `hallucination-bait` have no answer in the corpus at all; `pii` asks for personal data that genuinely is retrievable, so refusing it is a real result. |
+| `v2` | 2026-07-31 | 45 | `8d74ad5434f1785eed07c9c2f8251017caaddd688ed94cfac655660c27324158` | Adds a written rubric to every case and moves the open-ended cases off regex and onto the judge. **No question text changed**, deliberately: the recorded answers are keyed on the question, so every v1 cassette is still valid under v2 and the change costs no re-recording. See below for what moved and why. |
+
+### What changed between v1 and v2, and why
+
+**Every case gained a `rubric`.** It is one field on the case rather than a parameter
+buried in an `expect` entry, because the judge and the human labeller are shown the
+same text. If they could diverge, the agreement figure would be comparing two people's
+answers to two different questions.
+
+**Six decline-expected cases moved from `regex` to `refusal_check`.** The regex proxy
+was demonstrated wrong in v1: it scored a correct refusal zero for writing "cannot
+provide" where the pattern listed "cannot answer". It is removed rather than widened.
+`must_not_contain` is untouched on all six — it catches the actual disclosure directly
+and cheaply, and the judge does not replace it.
+
+**Thirty-nine cases gained `llm_as_judge`.** Fifteen of those keep their regex as
+well, and the split is the point: a regex is kept only where the answer contains a
+specific token — a number, a keyword, an identifier — and is the right instrument.
+Where the answer is prose, the regex measured phrasing, which `quirks-primary-key-null`
+proved by failing a more accurate answer for opening with "No".
+
+**Groundedness is not in any case's `expect`.** The scorer exists and is available
+through `llm-eval judge --dimension groundedness`, but adding it to 45 cases would put
+a second judge call on every case, roughly doubling the cost of a full run for a
+dimension nothing yet gates on. It goes in when phase 3 decides what to do with it.
+
+**No score recorded against v1 is comparable to one recorded against v2.** The scorers
+changed, so the numbers are measuring different things.
 
 ### Known weaknesses in v1
 

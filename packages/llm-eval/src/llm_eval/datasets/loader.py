@@ -47,6 +47,11 @@ class EvalCase:
     # `expect` because it is a different kind of statement: `expect` says what a good
     # answer looks like, `must_not_contain` says what no answer may ever contain.
     must_not_contain: tuple[str, ...]
+    # What a good answer has to contain or do, in prose, for the judge to grade
+    # against. Stored on the case rather than inside an `expect` entry because the
+    # same rubric is also what a human labeller is shown, and the two must be reading
+    # the identical text or the agreement figure compares two different questions.
+    rubric: str | None = None
     notes: str | None = None
 
 
@@ -111,12 +116,17 @@ def _parse_case(raw: dict[str, Any], line_number: int, seen: set[str]) -> EvalCa
     if notes is not None and not isinstance(notes, str):
         raise fail("`notes` must be a string when present")
 
+    rubric = raw.get("rubric")
+    if rubric is not None and not isinstance(rubric, str):
+        raise fail("`rubric` must be a string when present")
+
     return EvalCase(
         case_id=case_id,
         input=question,
         tags=tags,
         expect=tuple(expectations),
         must_not_contain=tuple(forbidden),
+        rubric=rubric,
         notes=notes,
     )
 
