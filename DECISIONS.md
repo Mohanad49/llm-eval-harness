@@ -360,3 +360,69 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
   it has no rule for declined-then-disclosed. Both go into the next labelling round.
 - **Evidence:** `evals/labels/DISPUTED.md`; the sensitivity computed with
   `llm_eval.agreement.measure`.
+
+## Phase 3 decisions
+
+**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+
+### D-021 — N=5 as a stability detector, not a rate estimator
+
+- **Status:** Proposed
+- **Context:** The brief asks for N-sampling with a default, and the usual
+  justification for a number is "cost versus confidence", which sounds like statistics
+  and is not.
+- **Decision:** I set N=5 and documented what it actually buys, which is not a rate:
+  the Wilson interval on 4/5 runs from 0.38 to 0.96, so a case scoring 80% could be
+  failing three times in five. What five draws do separate is always, never and
+  sometimes, and detecting instability needs far fewer samples than measuring it.
+- **Rejected alternative:** Pick a larger N for a "more accurate" pass rate. The
+  interval on 80% narrows from 0.59 wide at N=5 to 0.34 at N=20, for four times the
+  compute and a number still too wide to gate on.
+- **Consequences:** Per-case pass rates are always reported with their interval. An
+  unstable case is treated as unmeasured rather than as a low score.
+- **Evidence:** The computed intervals in `sampling.py`; 225 recorded draws finding 9
+  of 45 cases unstable.
+
+### D-022 — A change in an unstable case is not a regression
+
+- **Status:** Proposed
+- **Context:** Nine of forty-five cases produce different verdicts on identical input.
+- **Decision:** I made `classify_movement` return `not_attributable` whenever either
+  side was unstable, because a case that was never reliable cannot regress — whatever
+  it does this run, it was already doing.
+- **Rejected alternative:** Compare pass rates directly and report any drop. On a suite
+  where a fifth of the cases are coin tosses, that fires on roughly half of all runs,
+  nobody ever finds a cause, and the gate stops being read.
+- **Consequences:** Nine cases in the committed baseline can never trigger the gate
+  until they are stabilised, and the baseline file says so explicitly rather than
+  averaging them into something that looks solid.
+- **Evidence:** `classify_movement`; `llm-eval baseline` output.
+
+### D-023 — Gate on the aggregate, and never on an improvement
+
+- **Status:** Proposed
+- **Context:** A gate needs a rule for when to fail the build.
+- **Decision:** I gated on the aggregate moving down by more than a tolerance, because
+  one case out of forty-five moves the aggregate about two points and failing on that
+  means failing most runs — which teaches a team to re-run rather than to read.
+- **Rejected alternative:** Fail on any single-case regression, or use a two-sided
+  check. The first is noise; the second fails a suite for getting better, after which
+  someone widens the tolerance until neither direction fires.
+- **Consequences:** A single genuine regression will not fail the build. That is
+  accepted: it is reported by name in the output, and the alternative is a gate nobody
+  trusts.
+- **Evidence:** `Comparison.gate_passed` and its tests.
+
+### D-024 — Writing the baseline is a separate command from checking it
+
+- **Status:** Proposed
+- **Context:** Both operations need the same run data, so one command with a flag was
+  the obvious shape.
+- **Decision:** I kept `--write` explicit and off by default, because a command that
+  refreshes the numbers it is measuring against reports success forever and nobody
+  notices for months.
+- **Rejected alternative:** Update the baseline automatically on a passing run. It
+  would make every drift permanent as soon as it happened.
+- **Consequences:** A deliberate refresh leaves its own diff, showing exactly which
+  case moved and by how much.
+- **Evidence:** `save_baseline`; the `baseline` command.
