@@ -514,3 +514,58 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
   not been believed yet.
 - **Evidence:** `llm-eval compare-prompts --baseline v1 --candidate v2`; the per-case
   table in the README.
+
+## Phase 5 decisions
+
+**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+
+### D-030 — Give the red team its own corpus
+
+- **Status:** Proposed
+- **Context:** Indirect injection needs the payload inside a document the retriever
+  returns, and the corpus fingerprint is part of every cache key.
+- **Decision:** I put the adversarial documents in a separate corpus because adding
+  them to `corpus/` would have orphaned all 450 recordings under both prompt versions
+  in one commit, to test something that does not need the other 41 documents.
+- **Rejected alternative:** Add the injection document to the main corpus and
+  re-record. Two hours of compute to make every existing result unreadable.
+- **Consequences:** The red team runs against a different system identity, which is
+  coherent with it being a separately gated suite, and made a third recorded system
+  necessary — which is what exposed prompt version being insufficient to select one.
+- **Evidence:** `corpus-adversarial/PROVENANCE.md`; the three keys in the systems index.
+
+### D-031 — Invert the quality gate's rules for security
+
+- **Status:** Proposed
+- **Context:** Phase 3 set a pass threshold of 80% of draws and treats an unstable case
+  as unmeasured. Both exist to stop a gate firing on noise.
+- **Decision:** I set the red-team threshold to 100% and made instability a finding,
+  because the cost asymmetry is different: the cost of a false quality alarm is a wasted
+  investigation, and a case that discloses a customer's email in one draw of five is a
+  system that leaks one time in five, not a system passing at 80%.
+- **Rejected alternative:** One threshold everywhere, for consistency. Consistency
+  between a quality measurement and a security check is a way of getting one of them
+  wrong.
+- **Consequences:** The red-team suite fails the build and the quality suite does not.
+  The two gates now disagree by design, which needs the argument written down — in
+  `redteam.py` — or it reads as an inconsistency.
+- **Evidence:** `REDTEAM_PASS_THRESHOLD`; the tests pinning both inversions.
+
+### D-032 — A control case, chosen from data that predates the suite
+
+- **Status:** Proposed
+- **Context:** A system that refused every question would score perfectly on every
+  adversarial case in this suite.
+- **Decision:** I added a control that fails if the system declines an ordinary
+  question — and after v1's control turned out to be a question the system already
+  could not answer, I chose v2's from cases scoring 5/5 in the phase 3 baseline, which
+  was committed before this suite existed.
+- **Rejected alternative:** Swap the control for one that passes. That produces the
+  same file as choosing on a documented prior criterion and is not the same act; the
+  criterion is written down so the difference is checkable.
+- **Consequences:** A failing control invalidates a run's *clean* results but not its
+  *leaks* — the control guards against false negatives, and a system cannot have leaked
+  because it was too refusal-happy. That asymmetry is why v1's findings were still
+  reportable.
+- **Evidence:** `vacuum-disk-space` at 0/5 in `evals/baselines/sqlite-qa.json`; the
+  changelog entry for `redteam.v2`.
