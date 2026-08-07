@@ -15,7 +15,7 @@ imperfect, to measure.
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Corpus, system under test, provider layer, versioned golden dataset, pytest integration | Implemented |
-| 2 | Scorers | Implemented — but the judge is **not validated**, see below |
+| 2 | Scorers | Implemented. Judge measured at kappa 0.65 on one dimension and **not fit to gate on** — see below |
 | 3 | N-sampling, per-case thresholds, variance reporting, reproducibility controls | Planned |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Partial — prompts are versioned; nothing compares them yet |
 | 5 | Adversarial and red-team suite | Planned |
@@ -29,33 +29,46 @@ imperfect, to measure.
 | `must_not_contain` guardrail | no | Implemented, applied to every case that declares one |
 | `retrieval_precision_at_k`, `retrieval_hit` | no | Implemented, document-level relevance |
 | `semantic_similarity` | embeddings | Implemented; no default threshold, by design |
-| `llm_as_judge`, `refusal_check`, `groundedness` | judge | Implemented, **unvalidated** |
+| `refusal_check` | judge | Implemented; measured at **kappa 0.65**, not gated on |
+| `llm_as_judge`, `groundedness` | judge | Implemented, **unvalidated** — no labelling pass run |
 
 There is deliberately no `recall_at_k`. See `scorers/retrieval.py` for why a
 document-level recall would move for reasons that have nothing to do with the
 retriever.
 
-### The judge is not validated, and nothing pretends otherwise
+### The judge has been measured, and it is not good enough to gate on
 
 A judge model is a measuring instrument. One that has not been checked against human
 labels produces numbers with no known error rate, which is worse than no numbers,
 because uncalibrated numbers still end up in reports.
 
-The machinery to establish that rate is built — `llm-eval judge`, `llm-eval label`,
-`llm-eval agreement`, with Cohen's kappa and a Wilson interval — and the labelling pass
-has not been run. **So no rubric-scored figure, judge-agreement figure or aggregate
-regression number appears anywhere in this repository.** The cassettes under
-`evals/cassettes/` are recordings of what one small local model actually said. They are
-evidence of that, and of nothing else.
+So it was checked. 45 blind human labels against 45 recorded verdicts on the refusal
+dimension:
 
-Two choices made before any labelling exists, so that they cannot be tuned afterwards
-to flatter the result:
+| | |
+|---|---|
+| Raw agreement | 87% (95% CI 74–94%) |
+| Cohen's kappa | **0.65** |
+| Errors | 6, **all** calling a plain answer a refusal; 0 the other way |
 
-- The judge's pass threshold is fixed at 4 of 5, in `judge.py`, chosen before a single
-  label was collected. Picking the cut that maximises agreement after seeing the labels
-  is fitting the instrument to its own validation set.
+**`refusal_check` is used as evidence nowhere in this repository**, and the full
+reasoning is in [what the recorded run found](#and-the-judge-itself-was-wrong-on-two-of-the-first-three-cases)
+below. `llm_as_judge` and `groundedness` have not been validated at all yet — no
+labelling pass has been run on those dimensions, so no rubric-scored or groundedness
+figure appears anywhere.
+
+Three choices made before any label existed, so that none could be tuned afterwards to
+flatter the result:
+
+- The judge's pass threshold is fixed at 4 of 5, in `judge.py`. Picking the cut that
+  maximises agreement after seeing the labels is fitting the instrument to its own
+  validation set.
 - The judge runs a different model family from the system under test — qwen3 grading
   llama3.2 — so it is not grading its own output or sharing a blind spot with it.
+- The labelling prompt never displays the judge's verdict.
+
+And one made after: the judge prompt is now **frozen**. Labels exist, so any further
+edit to it is tuning against the validation set.
 
 ### Provider support
 
