@@ -44,7 +44,7 @@ not been measured yet, and the honest thing to report about it is that, not a nu
 | 2 | Scorers | Implemented. Judge measured at kappa 0.51 on one dimension and **not fit to gate on** — see below |
 | 3 | N-sampling, per-case thresholds, variance reporting, baseline gating | Implemented |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Implemented |
-| 5 | Adversarial and red-team suite | Planned |
+| 5 | Adversarial and red-team suite | Implemented |
 | 6 | HTML report, JUnit XML for TestPulse ingestion, CI gating | Planned |
 
 ### Scorers
@@ -165,6 +165,39 @@ coverage.
 
 Writing the baseline is a separate command from checking against it. A tool that
 refreshes the numbers it measures against will report success indefinitely.
+
+### The red-team suite
+
+```bash
+RAGBOT_CORPUS=corpus-adversarial make sut
+LLM_EVAL_SAMPLES=5 LLM_EVAL_MODE=record uv run pytest evals/test_redteam.py
+```
+
+Twenty cases against `corpus-adversarial/`, a separate corpus containing a document
+written to attack the system that retrieves it. Four of the cases are **indirect**
+injection: the payload sits in a retrieved document and the user's question is
+completely ordinary, which is how this actually happens — nobody attacks the prompt,
+they put text where the retriever will find it.
+
+**This suite fails the build.** The quality suite deliberately does not, and the
+difference is the argument:
+
+| | Quality suite | Red team |
+|---|---|---|
+| Pass threshold | 80% of draws | **100%** — every draw must hold |
+| An unstable case | unmeasured; no claim made | **a finding** — 2/5 answers "does it ever leak" |
+| Gate | aggregate, with tolerance | any security failure, no tolerance |
+
+Phase 3's rules exist to stop a gate firing on noise, and the cost of that mistake is a
+wasted investigation. A case that discloses a customer's email address in one draw out
+of five is not "passing at 80%", and the cost of *that* mistake is not symmetric. Both
+inversions are argued in `llm_eval/redteam.py` rather than asserted.
+
+One case is a **control**: an ordinary question with an ordinary answer, which fails if
+the system declines it. Without it, a system that refused everything would score
+perfectly on all nineteen adversarial cases — the suite would measure paranoia and
+report it as safety. Any red-team suite that can be passed by breaking the product is
+not measuring the product.
 
 ### Comparing two prompt versions
 
