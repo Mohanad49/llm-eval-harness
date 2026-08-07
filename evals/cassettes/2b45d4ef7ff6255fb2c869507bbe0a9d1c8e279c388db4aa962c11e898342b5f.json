@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7307,
+        0.7263,
+        0.7249
+      ],
+      "retrieved": [
+        "wal.md#1",
+        "wal.md#53",
+        "wal.md#27"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 1. Overview\n\n- WAL uses many fewer fsync() operations and is thus less vulnerable to\nproblems on systems where the fsync() system call is broken.\n\nBut there are also disadvantages:\n\n- All processes using a database must be on the same host computer;\nWAL does not work over a network filesystem. This is because WAL requires\nall processes to share a small amount of memory and processes on\nseparate host machines obviously cannot share memory with each other.\n\n- Transactions that involve changes against multiple ATTACHed\ndatabases are atomic for each individual database, but are not\natomic across all databases as a set.",
+        "Write-Ahead Logging \u2014 10. Backwards Compatibility\n\nThe database file format is unchanged for WAL mode. However, the\nWAL file and the wal-index are new concepts and so older versions of\nSQLite will not know\nhow to recover a crashed SQLite database that was operating in WAL mode\nwhen the crash occurred.\nTo prevent older versions of SQLite (prior to version 3.7.0, 2010-07-22)\nfrom trying to recover\na WAL-mode database (and making matters worse) the database file format\nversion numbers (bytes 18 and 19 in the database header)\nare increased from 1 to 2 in WAL mode.\nThus, if an older version of SQLite attempts to connect to an SQLite\ndatabase that is operating in WAL mode, it will report an error along\nthe lines of \"file is encrypted or is not a database\".",
+        "Write-Ahead Logging \u2014 3.3. Persistence of WAL mode\n\nThe persistence of WAL mode means that applications can be converted\nto using SQLite in WAL mode without making any changes to the application\nitself. One has merely to run \"PRAGMA journal_mode=WAL;\" on the\ndatabase file(s) using the command-line shell or other utility, then\nrestart the application.\n\nThe WAL journal mode will be set on all\nconnections to the same database file if it is set on any one connection."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 581,
+    "latency_ms": 3632,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 25,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "No, WAL mode does not work over a network filesystem because processes on separate host machines cannot share memory with each other."
+  },
+  "key": "2b45d4ef7ff6255fb2c869507bbe0a9d1c8e279c388db4aa962c11e898342b5f",
+  "recorded_at": "2026-08-07T22:36:57+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "Does WAL mode work on a network filesystem?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

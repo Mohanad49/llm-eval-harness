@@ -110,7 +110,7 @@ def _recorded_answers(
     caller is explicitly working through whatever has been recorded so far, and
     stopping at the first gap would make a partial cassette set unusable.
     """
-    identity = SutIdentity.load(settings.cassettes, settings.prompt_version)
+    identity = SutIdentity.load(settings.cassettes, settings.prompt_version, settings.system)
     provider = wrap_for_mode(
         settings.model_copy(update={"mode": "replay"}),
         inner_name="ragbot",

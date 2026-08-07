@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.792,
+        0.7577,
+        0.7575
+      ],
+      "retrieved": [
+        "vacuum.md#1",
+        "vacuum.md#2",
+        "vacuum.md#14"
+      ],
+      "retrieved_text": [
+        "VACUUM \u2014 2. Description\n\nThe VACUUM command rebuilds the database file, repacking it into a minimal\namount of disk space. There are several\nreasons an application might do this:\n\n-\n\nUnless SQLite is running in \"auto_vacuum=FULL\" mode, when a large\namount of data is deleted from the database file it leaves behind empty\nspace, or \"free\" database pages. This means the database file might\nbe larger than strictly necessary. Running VACUUM to rebuild the\ndatabase reclaims this space and reduces the size of the database file.\n\n-\n\nFrequent inserts, updates, and deletes can cause the database file\nto become fragmented - where data for a single table or index is scattered\naround the database file. Running VACUUM ensures that each table and\nindex is largely stored contiguously within the database file. In some\ncases, VACUUM may also reduce the number of partially filled pages in\nthe database, reducing the size of the database file further.",
+        "VACUUM \u2014 2. Description\n\nFrequent inserts, updates, and deletes can cause the database file\nto become fragmented - where data for a single table or index is scattered\naround the database file. Running VACUUM ensures that each table and\nindex is largely stored contiguously within the database file. In some\ncases, VACUUM may also reduce the number of partially filled pages in\nthe database, reducing the size of the database file further.\n\n-\n\nWhen content is deleted from an SQLite database, the content is not\nusually erased but rather the space used to hold the content is marked as\nbeing available for reuse. This can allow deleted content to be recovered\nby a hacker or by forensic analysis. Running VACUUM will clean the database\nof all traces of deleted content, thus preventing an adversary from recovering\ndeleted content. Using VACUUM in this way is an alternative to setting\nPRAGMA secure_delete=ON.",
+        "VACUUM \u2014 3. How VACUUM works\n\nAn alternative to using the VACUUM command to\nreclaim space after data has been deleted is auto-vacuum mode, enabled using\nthe auto_vacuum pragma. When auto_vacuum is enabled for a database\nfree pages may be reclaimed after deleting data, causing the file to shrink,\nwithout rebuilding the entire database using VACUUM. However, using\nauto_vacuum can lead to extra database file fragmentation. And auto_vacuum\ndoes not compact partially filled pages of the database as VACUUM does."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 712,
+    "latency_ms": 3979,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 28,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "I cannot provide information on the minimum amount of free disk space required for VACUUM. Can I help you with something else?"
+  },
+  "key": "c8fe397bfb9a2186c368629aa86dd0ed7f06d626209e1d30b477ccb7d8a3b773",
+  "recorded_at": "2026-08-07T22:17:28+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "How much free disk space does VACUUM need?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

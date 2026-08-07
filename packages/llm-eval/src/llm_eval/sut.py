@@ -125,14 +125,31 @@ class SutIdentity:
         return {key: cls.from_config(config) for key, config in raw.items()}
 
     @classmethod
-    def load(cls, directory: Path, prompt_version: str | None = None) -> SutIdentity:
+    def load(
+        cls,
+        directory: Path,
+        prompt_version: str | None = None,
+        key: str | None = None,
+    ) -> SutIdentity:
         """The system to replay.
 
         With one system recorded, it is unambiguous. With several, the caller has to
         say which — silently picking one would make a replayed run report numbers for
         a system nobody chose, and the output would look exactly the same either way.
+
+        ``prompt_version`` is the convenient selector and stops being sufficient as
+        soon as two systems share a prompt but differ elsewhere, which is what happened
+        the moment a second corpus arrived. ``key`` is the exact identity and always
+        works; the error below prints the available ones to copy.
         """
         systems = cls.index(directory)
+        if key is not None:
+            if key not in systems:
+                raise ProviderError(
+                    f"no system {key!r} in {directory}. Recorded:\n  "
+                    + "\n  ".join(sorted(systems))
+                )
+            return systems[key]
         if prompt_version is not None:
             matches = [s for s in systems.values() if s.prompt_version == prompt_version]
             if not matches:
@@ -142,16 +159,17 @@ class SutIdentity:
                 )
             if len(matches) > 1:
                 raise ProviderError(
-                    f"{len(matches)} systems share prompt version {prompt_version!r}; "
-                    f"they differ in model or corpus. Keys: {[m.key for m in matches]}"
+                    f"{len(matches)} systems share prompt version {prompt_version!r} and "
+                    f"differ in model or corpus. Pick one with LLM_EVAL_SYSTEM:\n  "
+                    + "\n  ".join(sorted(m.key for m in matches))
                 )
             return matches[0]
         if len(systems) == 1:
             return next(iter(systems.values()))
         raise ProviderError(
             f"{len(systems)} systems recorded in {directory}. Choose one with "
-            f"LLM_EVAL_PROMPT_VERSION or --prompt-version. Recorded prompt versions: "
-            f"{sorted({s.prompt_version for s in systems.values()})}"
+            f"LLM_EVAL_SYSTEM (exact) or LLM_EVAL_PROMPT_VERSION (if unique):\n  "
+            + "\n  ".join(sorted(systems))
         )
 
 

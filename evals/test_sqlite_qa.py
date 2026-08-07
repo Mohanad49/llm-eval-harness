@@ -26,14 +26,19 @@ from collections.abc import Callable
 from llm_eval.datasets import EvalCase
 from llm_eval.generation import Generation
 from llm_eval.plugin import eval_case, score_case
-from llm_eval.scorers import Score
+from llm_eval.scorers import Score, ScoringContext
 
 Recorder = Callable[[list[tuple[Generation, list[Score]]]], None]
 
 
 @eval_case("sqlite-qa.v1")
-def test_sqlite_qa(case: EvalCase, answers: list[Generation], record_result: Recorder) -> None:
-    scored = [(answer, score_case(case, answer)) for answer in answers]
+def test_sqlite_qa(
+    case: EvalCase,
+    answers: list[Generation],
+    record_result: Recorder,
+    scoring_context: ScoringContext,
+) -> None:
+    scored = [(answer, score_case(case, answer, scoring_context)) for answer in answers]
     record_result(scored)
 
     for answer, scores in scored:

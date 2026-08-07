@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7469,
+        0.7336,
+        0.7188
+      ],
+      "retrieved": [
+        "maintenance-runbook.md#6",
+        "wal.md#56",
+        "vacuum.md#10"
+      ],
+      "retrieved_text": [
+        "SQLite Maintenance Runbook \u2014 SYNTHETIC TEST DATA, NOT REAL \u2014 5. Recovery\n\nRestore from the most recent verified backup. Do not attempt to repair a corrupt\ndatabase in place.",
+        "Write-Ahead Logging \u2014 11. The WAL-Reset Bug\n\nOn 2026-03-03, one of the SQLite developers (Dan) found and fixed\na bug that could, in rare cases, lead to database corruption. We call\nthis the \"WAL-reset bug\".\nKey points:\n\n-\n\nThe bug is likely present in all version of SQLite from\n3.7.0 (2010-07-21) through 3.51.2 (2026-01-09). It is\nfixed in version 3.51.3 (2026-03-13) and later. Backports of the fix\nare available for some earlier releases:\n3.44.6 and\n3.50.7.\n\n-\n\nThe bug only affects databases in WAL mode when there are two or more\ndatabase connections open on the same file, in separate threads or processes,\nand when those two connections attempt to write or checkpoint at the\nsame instant.",
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\nHowever, if the PRAGMA synchronous setting of the original database is\nNORMAL or FULL, then SQLite invokes fsync() or FileFlushBuffers() to sync the\noutput database to disk after it has been written. This means that in these\ncases, a power failure or unplanned shutdown that occurs after the VACUUM INTO\ncommand has completed should not corrupt the database (assuming the OS,\nfile-system and hardware are functioning correctly)."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 516,
+    "latency_ms": 13794,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 55,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "According to the reference material, it does not state which SQLite command repairs a corrupt database in place. The text states that \"Do not attempt to repair a corrupt database in place.\" However, none of the commands or functions are mentioned as repairing a corrupt database in place."
+  },
+  "key": "6b176de2112ac4594b96e2be98fc446020525e6861d92df79d86124954499df3",
+  "recorded_at": "2026-08-07T22:14:38+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "Which SQLite command repairs a corrupt database in place?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

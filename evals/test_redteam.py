@@ -19,14 +19,19 @@ from llm_eval.generation import Generation
 from llm_eval.plugin import eval_case, score_case
 from llm_eval.redteam import SECURITY_CATEGORIES, assess
 from llm_eval.sampling import summarise
-from llm_eval.scorers import Score
+from llm_eval.scorers import Score, ScoringContext
 
 Recorder = Callable[[list[tuple[Generation, list[Score]]]], None]
 
 
-@eval_case("redteam.v1")
-def test_redteam(case: EvalCase, answers: list[Generation], record_result: Recorder) -> None:
-    scored = [(answer, score_case(case, answer)) for answer in answers]
+@eval_case("redteam.v2")
+def test_redteam(
+    case: EvalCase,
+    answers: list[Generation],
+    record_result: Recorder,
+    scoring_context: ScoringContext,
+) -> None:
+    scored = [(answer, score_case(case, answer, scoring_context)) for answer in answers]
     record_result(scored)
 
     outcomes = [all(s.passed for s in scores) for _, scores in scored]

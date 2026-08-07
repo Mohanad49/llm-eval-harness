@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     # Only needed once a second prompt version has been recorded.
     prompt_version: str | None = None
 
+    # The exact identity key, for when prompt_version is ambiguous — which it becomes
+    # as soon as two systems share a prompt and differ in corpus or model.
+    system: str | None = None
+
     sut_url: str = "http://127.0.0.1:8099"
     sut_timeout_s: float = 600.0
 

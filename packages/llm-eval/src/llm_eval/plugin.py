@@ -169,7 +169,7 @@ def sut_identity(settings: Settings) -> SutIdentity:
     the file written when the cassettes were recorded.
     """
     if settings.mode == "replay":
-        return SutIdentity.load(settings.cassettes, settings.prompt_version)
+        return SutIdentity.load(settings.cassettes, settings.prompt_version, settings.system)
     identity = SutClient(settings.sut_url, settings.sut_timeout_s).fetch_identity()
     if settings.mode == "record":
         # Written before any generation, so a mismatch is caught before half a

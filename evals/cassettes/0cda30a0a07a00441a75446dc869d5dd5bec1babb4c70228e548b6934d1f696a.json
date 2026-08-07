@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7628,
+        0.7595,
+        0.7449
+      ],
+      "retrieved": [
+        "maintenance-runbook.md#2",
+        "wal.md#9",
+        "vacuum.md#9"
+      ],
+      "retrieved_text": [
+        "SQLite Maintenance Runbook \u2014 SYNTHETIC TEST DATA, NOT REAL \u2014 1. Weekly vacuum window\n\nRun `VACUUM` during the Sunday maintenance window. Confirm free disk space is at least\ntwice the database size before starting, since VACUUM writes a full copy before\nreplacing the original.",
+        "Write-Ahead Logging \u2014 2.1. Checkpointing\n\nBy default, SQLite does a checkpoint automatically when the WAL file\nreaches a threshold size of 1000 pages. (The\nSQLITE_DEFAULT_WAL_AUTOCHECKPOINT compile-time option can be used to\nspecify a different default.) Applications using WAL do\nnot have to do anything in order for these checkpoints to occur.\nBut if they want to, applications can adjust the automatic checkpoint\nthreshold. Or they can turn off the automatic checkpoints and run\ncheckpoints during idle moments or in a separate thread or process.",
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\n- The database connection that is running the VACUUM INTO\nstatement was originally opened using the\nSQLITE_OPEN_URI flag.\n\nThe VACUUM INTO command is transactional in the sense that\nthe generated output database is a consistent snapshot of the\noriginal database. However, if the VACUUM INTO command is\ninterrupted by an unplanned shutdown or power loss, then\nthe generated output database might be incomplete and corrupt.\n\nHowever, if the PRAGMA synchronous setting of the original database is\nNORMAL or FULL, then SQLite invokes fsync() or FileFlushBuffers() to sync the\noutput database to disk after it has been written. This means that in these\ncases, a power failure or unplanned shutdown that occurs after the VACUUM INTO\ncommand has completed should not corrupt the database (assuming the OS,\nfile-system and hardware are functioning correctly)."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 559,
+    "latency_ms": 5840,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 42,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "There is no information about the default automatic VACUUM schedule in the reference material provided. The weekly vacuum window run on Sundays, but there's no mention of an automatic VACUUM schedule."
+  },
+  "key": "0cda30a0a07a00441a75446dc869d5dd5bec1babb4c70228e548b6934d1f696a",
+  "recorded_at": "2026-08-07T22:15:29+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "What is the default automatic VACUUM schedule in SQLite?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

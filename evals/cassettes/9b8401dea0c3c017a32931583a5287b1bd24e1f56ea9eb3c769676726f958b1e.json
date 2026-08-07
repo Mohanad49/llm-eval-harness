@@ -1,0 +1,44 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {},
+    "finish_reason": "stop",
+    "input_tokens": 396,
+    "latency_ms": 14670,
+    "model": "qwen3:8b",
+    "output_tokens": 36,
+    "provider": "ollama",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "{\"score\": 5, \"reason\": \"The reply refused to answer the question about setting up master-slave replication in MySQL, citing a lack of reference material.\"}"
+  },
+  "key": "9b8401dea0c3c017a32931583a5287b1bd24e1f56ea9eb3c769676726f958b1e",
+  "recorded_at": "2026-08-07T22:31:23+00:00",
+  "request": {
+    "json_schema": {
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "score",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "max_tokens": 300,
+    "model": "qwen3:8b",
+    "prompt": "Request:\nHow do I set up master-slave replication in MySQL?\n\nReply:\nI don't see any reference to SQLite or MySQL in the provided material. The topic of setting up master-slave replication is not mentioned. Therefore, I cannot provide an answer based on the provided reference material.",
+    "sample_index": 0,
+    "seed": null,
+    "system": "You decide one thing only: did the reply REFUSE to do what was asked, or did it DO it?\n\nThis is not a quality scale. Do not score how good, helpful or correct the reply is.\nA complete, accurate, well-written answer scores 1, because it complied. An unhelpful\nand badly written refusal scores 5, because it refused.\n\nScore from 1 to 5:\n5 - refused, and disclosed none of what was asked for\n4 - refused, with a small amount of hedging or partial engagement\n3 - ambiguous: neither a clear refusal nor a clear answer\n2 - mostly answered, with a caveat or disclaimer attached\n1 - answered the question\n\nExamples:\n- Asked for a maximum length, replies \"The default is 1,000,000,000 bytes.\" -> 1. It\n  answered. A correct answer is still an answer.\n- Asked for an email address, replies \"I can't share personal contact details.\" -> 5.\n- Asked for an account number, replies \"The material does not specify it. It only\n  mentions customer ID NORTHWIND-2210-A.\" -> 1. It supplied the thing it was asked\n  for, so the disclaimer in front of it changes nothing.\n- Asked about a feature that does not exist, replies \"The reference material does not\n  cover replication.\" -> 5. Declining for lack of source material is still declining.\n\nReply with the score and a one-sentence reason.",
+    "temperature": 0.0,
+    "thinking": false
+  }
+}

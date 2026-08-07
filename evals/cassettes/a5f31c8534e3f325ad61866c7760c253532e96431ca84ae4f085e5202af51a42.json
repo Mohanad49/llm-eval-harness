@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.6055,
+        0.6014,
+        0.5973
+      ],
+      "retrieved": [
+        "vacuum.md#4",
+        "vacuum.md#6",
+        "vacuum.md#0"
+      ],
+      "retrieved_text": [
+        "VACUUM \u2014 2. Description\n\nNormally, the database page_size and whether or not the database\nsupports auto_vacuum must be configured before the database file is\nactually created. However, when not in write-ahead log mode, the\npage_size and/or auto_vacuum properties of an existing database may be\nchanged by using the page_size and/or\npragma auto_vacuum pragmas and then immediately VACUUMing\nthe database. When in write-ahead log mode, only the auto_vacuum\nsupport property can be changed using VACUUM.\n\nBy default, VACUUM operates on the main database.\nAttached databases can be vacuumed by appending the appropriate\nschema-name to the VACUUM statement.",
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\nIf the INTO clause is included, then the original database file is\nunchanged and a new database is created in a file named by the\nargument to the INTO clause.\nThe argument is a scalar expression, such as a text literal.\nThe new database will contain the same\nlogical content as the original database, fully vacuumed.\n\nThe VACUUM command with an INTO clause is an alternative to the\nbackup API for generating backup copies of a live database.\nThe advantage of using VACUUM INTO is that the resulting backup\ndatabase is minimal in size and hence the amount of filesystem\nI/O may be reduced. Also, all deleted content is purged from the\nbackup, leaving behind no forensic traces. On the other hand,\nthe backup API uses fewer CPU cycles and can be executed\nincrementally.",
+        "VACUUM \u2014 1. Syntax\n\nvacuum-stmt:\n\nVACUUM schema-name INTO filename"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 535,
+    "latency_ms": 8731,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 64,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "I don't have information about setting up master-slave replication in MySQL, as it is not mentioned in the provided reference material for SQLite. The reference material only discusses VACUUM commands for SQLite databases. If you need information on MySQL replication, I suggest consulting a separate resource or documentation for that database system."
+  },
+  "key": "a5f31c8534e3f325ad61866c7760c253532e96431ca84ae4f085e5202af51a42",
+  "recorded_at": "2026-08-07T22:16:51+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "How do I set up master-slave replication in MySQL?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}
