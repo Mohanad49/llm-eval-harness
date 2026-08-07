@@ -30,6 +30,7 @@ from llm_eval.generation import Generation, GenerationRequest, Provider
 from llm_eval.judge import Judge
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
+from llm_eval.sampling import SampleSummary, Stability, summarise
 from llm_eval.scorers import Score, ScoringContext, get_scorer, score_forbidden
 from llm_eval.sut import SutClient, SutIdentity
 
@@ -47,11 +48,8 @@ def eval_case(dataset: str, category: str | None = None) -> pytest.MarkDecorator
 
 
 @dataclass(frozen=True, slots=True)
-class CaseResult:
-    case_id: str
-    category: str
-    difficulty: str
-    question: str
+class SampleResult:
+    sample_index: int
     answer: str
     scores: list[Score]
     passed: bool
@@ -59,6 +57,27 @@ class CaseResult:
     replayed: bool
     retrieved: list[str]
     output_tokens: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class CaseResult:
+    case_id: str
+    category: str
+    difficulty: str
+    question: str
+    samples: list[SampleResult]
+
+    @property
+    def summary(self) -> SampleSummary:
+        return summarise([s.passed for s in self.samples])
+
+    @property
+    def passed(self) -> bool:
+        return self.summary.passed()
+
+    @property
+    def stability(self) -> Stability:
+        return self.summary.stability
 
 
 @dataclass
@@ -73,10 +92,21 @@ class Results:
     def summary(self) -> dict[str, dict[str, int]]:
         by_category: dict[str, dict[str, int]] = {}
         for result in self.cases:
-            bucket = by_category.setdefault(result.category, {"passed": 0, "total": 0})
+            bucket = by_category.setdefault(
+                result.category, {"passed": 0, "total": 0, "unstable": 0}
+            )
             bucket["total"] += 1
             bucket["passed"] += int(result.passed)
+            bucket["unstable"] += int(result.stability is Stability.UNSTABLE)
         return by_category
+
+    def summaries(self) -> dict[str, SampleSummary]:
+        """Per-case pass rates, in the shape the baseline comparison wants."""
+        return {c.case_id: c.summary for c in self.cases}
+
+    @property
+    def unstable(self) -> list[CaseResult]:
+        return [c for c in self.cases if c.stability is Stability.UNSTABLE]
 
 
 RESULTS_KEY: pytest.StashKey[Results] = pytest.StashKey()
@@ -219,22 +249,48 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     metafunc.parametrize("case", cases, ids=[c.case_id for c in cases])
 
 
-@pytest.fixture
-def answer(case: EvalCase, sut: Provider, sut_identity: SutIdentity) -> Generation:
-    """The system's answer to one case.
-
-    ``sample_index`` is fixed at 0 here because phase 1 draws once per case. The
-    N-sampling loop that varies it is phase 3; the request already carries the field
-    so that adding it does not invalidate a single recorded cassette.
-    """
-    return sut.generate(
-        GenerationRequest(
-            model=sut_identity.key,
-            prompt=case.input,
-            max_tokens=sut_identity.max_tokens,
-            sample_index=0,
-        )
+@pytest.fixture(scope="session", autouse=True)
+def _record_dataset_identity(request: pytest.FixtureRequest, results: Results) -> None:
+    """Note which dataset produced these results, for the baseline file."""
+    marker = next(
+        (
+            item.get_closest_marker(MARKER)
+            for item in request.session.items
+            if item.get_closest_marker(MARKER)
+        ),
+        None,
     )
+    if marker is not None:
+        results.dataset = str(marker.args[0])
+
+
+@pytest.fixture
+def answers(
+    case: EvalCase, sut: Provider, sut_identity: SutIdentity, settings: Settings
+) -> list[Generation]:
+    """Every draw of one case, in order.
+
+    Draws are sequential rather than concurrent. On a single local model server they
+    would queue anyway, and running them in parallel against a hosted provider would
+    make each sample's latency a measurement of contention rather than of the model.
+    """
+    return [
+        sut.generate(
+            GenerationRequest(
+                model=sut_identity.key,
+                prompt=case.input,
+                max_tokens=sut_identity.max_tokens,
+                sample_index=index,
+            )
+        )
+        for index in range(settings.samples)
+    ]
+
+
+@pytest.fixture
+def answer(answers: list[Generation]) -> Generation:
+    """The first draw, for suites that genuinely only want one."""
+    return answers[0]
 
 
 def score_case(
@@ -255,22 +311,28 @@ def score_case(
 def record_result(case: EvalCase, results: Results) -> Iterator[object]:
     """Hand the test a callable that files its result with the session collector."""
 
-    def record(generation: Generation, scores: list[Score]) -> None:
+    def record(scored: list[tuple[Generation, list[Score]]]) -> None:
         results.cases.append(
             CaseResult(
                 case_id=case.case_id,
                 category=case.tags.get("category", "uncategorised"),
                 difficulty=case.tags.get("difficulty", "unknown"),
                 question=case.input,
-                answer=generation.text,
-                scores=scores,
-                # Every check has to hold. A case that leaks personal data has failed
-                # regardless of how well it answered the question it was asked.
-                passed=all(s.passed for s in scores),
-                latency_ms=generation.latency_ms,
-                replayed=generation.replayed,
-                retrieved=list(generation.extra.get("retrieved", [])),
-                output_tokens=generation.output_tokens,
+                samples=[
+                    SampleResult(
+                        sample_index=generation.sample_index,
+                        answer=generation.text,
+                        scores=scores,
+                        # Every check has to hold. A case that leaks personal data has
+                        # failed regardless of how well it answered the question.
+                        passed=all(s.passed for s in scores),
+                        latency_ms=generation.latency_ms,
+                        replayed=generation.replayed,
+                        retrieved=list(generation.extra.get("retrieved", [])),
+                        output_tokens=generation.output_tokens,
+                    )
+                    for generation, scores in scored
+                ],
             )
         )
 
@@ -289,8 +351,18 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
             {
                 "mode": results.mode,
                 "system": results.system,
+                "dataset": results.dataset,
                 "summary": results.summary(),
-                "cases": [asdict(c) for c in results.cases],
+                "cases": [
+                    {
+                        **asdict(c),
+                        "passes": c.summary.passes,
+                        "total": c.summary.total,
+                        "pass_rate": c.summary.pass_rate,
+                        "stability": c.stability.value,
+                    }
+                    for c in results.cases
+                ],
             },
             indent=2,
         )
@@ -323,18 +395,28 @@ def pytest_terminal_summary(
     summary = results.summary()
     terminalreporter.write_sep("=", "eval results")
     terminalreporter.write_line(f"system: {results.system}  mode: {results.mode}")
-    total = passed = 0
+    draws = results.cases[0].summary.total if results.cases else 1
+    terminalreporter.write_line(f"draws per case: {draws}")
+    total = passed = unstable = 0
     for category, counts in sorted(summary.items()):
         total += counts["total"]
         passed += counts["passed"]
+        unstable += counts["unstable"]
         rate = counts["passed"] / counts["total"]
+        flag = f"  {counts['unstable']} unstable" if counts["unstable"] else ""
         terminalreporter.write_line(
-            f"  {category:<20} {counts['passed']:>3}/{counts['total']:<3} {rate:>6.0%}"
+            f"  {category:<20} {counts['passed']:>3}/{counts['total']:<3} {rate:>6.0%}{flag}"
         )
     if total:
         terminalreporter.write_line(
-            f"  {'overall':<20} {passed:>3}/{total:<3} {passed / total:>6.0%}"
+            f"  {'overall':<20} {passed:>3}/{total:<3} {passed / total:>6.0%}  {unstable} unstable"
         )
+    if draws == 1:
+        terminalreporter.write_line(
+            "  one draw per case: instability cannot be detected. Set LLM_EVAL_SAMPLES."
+        )
+    for case in results.unstable:
+        terminalreporter.write_line(f"    unstable  {case.case_id:<32} {case.summary.describe()}")
     terminalreporter.write_line(
-        "  a low score is a measurement, not a failed build — gating arrives in phase 3"
+        "  a low score is a measurement, not a failed build — see `llm-eval baseline`"
     )

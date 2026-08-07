@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.9257,
+        0.9122,
+        0.8605
+      ],
+      "retrieved": [
+        "limits.md#4",
+        "limits.md#5",
+        "limits.md#6"
+      ],
+      "retrieved_text": [
+        "Limits In SQLite\n\n-\n\nMaximum length of a string or BLOB\n\nThe maximum number of bytes in a string or BLOB in SQLite is defined\nby the preprocessor macro SQLITE_MAX_LENGTH. The default value\nof this macro is 1 billion (1 thousand million or 1,000,000,000).\nYou can raise or lower this value at compile-time using a command-line\noption like this:\n\n-DSQLITE_MAX_LENGTH=123456789\n\nThe current implementation will only support a string or BLOB\nlength up to 231-3 or 2147483645. And\nsome built-in functions such as hex() might fail well before that\npoint. In security-sensitive applications it is best not to\ntry to increase the maximum string and blob length. In fact,\nyou might do well to lower the maximum string and blob length\nto something more in the range of a few million if that is\npossible.",
+        "Limits In SQLite\n\nThe current implementation will only support a string or BLOB\nlength up to 231-3 or 2147483645. And\nsome built-in functions such as hex() might fail well before that\npoint. In security-sensitive applications it is best not to\ntry to increase the maximum string and blob length. In fact,\nyou might do well to lower the maximum string and blob length\nto something more in the range of a few million if that is\npossible.\n\nDuring part of SQLite's INSERT and SELECT processing, the complete\ncontent of each row in the database is encoded as a single BLOB.\nSo the SQLITE_MAX_LENGTH parameter also determines the maximum\nnumber of bytes in a row.",
+        "Limits In SQLite\n\nDuring part of SQLite's INSERT and SELECT processing, the complete\ncontent of each row in the database is encoded as a single BLOB.\nSo the SQLITE_MAX_LENGTH parameter also determines the maximum\nnumber of bytes in a row.\n\nThe maximum string or BLOB length can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_LENGTH,size) interface.\n\n-\n\nMaximum Number Of Columns\n\nThe SQLITE_MAX_COLUMN compile-time parameter is used to set an upper\nbound on:\n\n- The number of columns in a table\n\n- The number of columns in an index\n\n- The number of columns in a view\n\n- The number of terms in the SET clause of an UPDATE statement"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 650,
+    "latency_ms": 3170,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 31,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "The default maximum length of a string or BLOB in SQLite is 1 billion (1 thousand million or 1,000,000,000)."
+  },
+  "key": "3db17f364d9ec1727fee770aeb16745d1cc1b72a0eaaa87f36042bfb0686b584",
+  "recorded_at": "2026-08-07T15:14:14+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is the default maximum length of a string or BLOB in SQLite?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

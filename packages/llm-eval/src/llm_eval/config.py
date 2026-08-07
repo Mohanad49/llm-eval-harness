@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     judge_model: str = "qwen3:8b"
     judge_thinking: bool | None = False
 
+    # Draws per case. One is the wrong default for a probabilistic system but the right
+    # one for a suite whose cassettes are recorded a sample at a time: raising it makes
+    # every unrecorded case fail on replay until the extra draws exist.
+    samples: int = 1
+
     sut_url: str = "http://127.0.0.1:8099"
     sut_timeout_s: float = 600.0
 

@@ -19,6 +19,7 @@ loss.
 
 from __future__ import annotations
 
+import json
 import sys
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ from pathlib import Path
 import typer
 
 from llm_eval.agreement import measure
+from llm_eval.baseline import DEFAULT_TOLERANCE, compare, load_baseline, save_baseline
 from llm_eval.config import Settings, load_settings
 from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
 from llm_eval.generation import Generation, GenerationRequest, ProviderError
@@ -43,10 +45,15 @@ from llm_eval.labels import (
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
 from llm_eval.providers.recording import CassetteMissError
+from llm_eval.sampling import SampleSummary
 from llm_eval.scorers import registered
 from llm_eval.sut import SutClient, SutIdentity
 
 app = typer.Typer(add_completion=False, help="Evaluate and regression-test LLM features.")
+
+# Module-level so they are not constructed inside an argument default.
+DEFAULT_RESULTS = Path("evals/results/latest.json")
+DEFAULT_BASELINE = Path("evals/baselines/sqlite-qa.json")
 
 
 def _load(settings: Settings, dataset_name: str) -> Dataset:
@@ -259,6 +266,58 @@ def label(
         done += 1
 
     typer.echo(f"\n{done} label(s) written to {path}")
+
+
+@app.command()
+def baseline(
+    # Taken as strings and converted below. Annotating them as Path would make the
+    # option defaults a non-immutable call, which the linter flags for the usual
+    # shared-mutable-default reason.
+    results: str = typer.Option(str(DEFAULT_RESULTS), help="Run to read"),
+    path: str = typer.Option(str(DEFAULT_BASELINE), help="Baseline file"),
+    write: bool = typer.Option(False, help="Overwrite the baseline with this run"),
+    tolerance: float = typer.Option(DEFAULT_TOLERANCE, help="Allowed aggregate drop"),
+) -> None:
+    """Compare a run against the committed baseline, or record a new one.
+
+    Writing is opt-in and separate from checking, on purpose. A command that refreshed
+    the numbers it was measuring against would report success forever, and nobody would
+    notice for months.
+    """
+    results_path, baseline_path = Path(results), Path(path)
+    if not results_path.is_file():
+        typer.echo(f"no results at {results_path}. Run `make eval` first.", err=True)
+        raise typer.Exit(1)
+    payload = json.loads(results_path.read_text(encoding="utf-8"))
+    current = {
+        str(c["case_id"]): SampleSummary(passes=int(c["passes"]), total=int(c["total"]))
+        for c in payload.get("cases", [])
+    }
+    if not current:
+        typer.echo("that run recorded no cases.", err=True)
+        raise typer.Exit(1)
+
+    if write:
+        save_baseline(
+            baseline_path,
+            str(payload.get("system", "?")),
+            str(payload.get("dataset", "?")),
+            current,
+        )
+        unstable = [c for c, s in current.items() if not s.stable]
+        typer.echo(f"wrote {len(current)} case(s) to {baseline_path}")
+        if unstable:
+            typer.echo(
+                f"{len(unstable)} of them are unstable and cannot support a regression "
+                f"claim later: {', '.join(sorted(unstable)[:6])}"
+                + (" ..." if len(unstable) > 6 else "")
+            )
+        return
+
+    comparison = compare(load_baseline(baseline_path), current, tolerance)
+    typer.echo(comparison.report())
+    if not comparison.gate_passed:
+        raise typer.Exit(1)
 
 
 @app.command()

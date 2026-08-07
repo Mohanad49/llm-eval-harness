@@ -28,13 +28,16 @@ from llm_eval.generation import Generation
 from llm_eval.plugin import eval_case, score_case
 from llm_eval.scorers import Score
 
-Recorder = Callable[[Generation, list[Score]], None]
+Recorder = Callable[[list[tuple[Generation, list[Score]]]], None]
 
 
 @eval_case("sqlite-qa.v1")
-def test_sqlite_qa(case: EvalCase, answer: Generation, record_result: Recorder) -> None:
-    scores = score_case(case, answer)
-    record_result(answer, scores)
+def test_sqlite_qa(case: EvalCase, answers: list[Generation], record_result: Recorder) -> None:
+    scored = [(answer, score_case(case, answer)) for answer in answers]
+    record_result(scored)
 
-    assert answer.text.strip(), f"{case.case_id}: the system returned an empty answer"
-    assert len(scores) >= 1, f"{case.case_id}: no scorer ran"
+    for answer, scores in scored:
+        assert answer.text.strip(), (
+            f"{case.case_id} sample {answer.sample_index}: the system returned an empty answer"
+        )
+        assert len(scores) >= 1, f"{case.case_id}: no scorer ran"
