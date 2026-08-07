@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8337,
+        0.8264,
+        0.7014
+      ],
+      "retrieved": [
+        "quirks.md#3",
+        "quirks.md#2",
+        "quirks.md#0"
+      ],
+      "retrieved_text": [
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 2. SQLite Is Embedded, Not Client-Server\n\nClient/server databases like MySQL, PostgreSQL, SQL Server, Oracle, and\nothers are an important component of modern systems.\nThese systems solve an important problem.\nBut SQLite solves a different problem.\nBoth SQLite and client/server databases have their role.\nDevelopers who are comparing SQLite against other SQL database engines need\nto clearly understand this distinction.\n\nSee the Appropriate Uses For SQLite document for additional information.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 2. SQLite Is Embedded, Not Client-Server\n\nWhenever comparing SQLite to other SQL database engines like\nSQL Server, PostgreSQL, MySQL, or Oracle, it is important first of all\nto realize that SQLite is not intended as a replacement or competitor to\nany of those systems. SQLite is serverless. There is no separate\nserver process that manages the database. An application interacts\nwith the database engine using function calls, not by sending messages\nto a separate process or thread.\n\nThe fact that SQLite is embedded and serverless instead of being\nclient/server is a feature, not a bug.\n\nClient/server databases like MySQL, PostgreSQL, SQL Server, Oracle, and\nothers are an important component of modern systems.\nThese systems solve an important problem.\nBut SQLite solves a different problem.\nBoth SQLite and client/server databases have their role.\nDevelopers who are comparing SQLite against other SQL database engines need\nto clearly understand this distinction.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 1. Overview\n\nThe SQL language is a \"standard\".\nEven so, no two SQL database engines work exactly alike.\nEvery SQL implementation has its own peculiarities and oddities,\nand SQLite is no exception to this rule.\n\nThis document strives to highlight the principal differences\nbetween SQLite and other SQL implementations, as an aid to developers\nthat are porting to or from SQLite or who are trying to build a\nsystem that works across multiple database engines.\n\nIf you are an SQLite user who has stumbled over some quirk of\nSQLite that is not mentioned here, please let the developers know\nby posting a brief message on the\nSQLite Forum."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 616,
+    "latency_ms": 9410,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 62,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "No, according to [quirks.md#2], SQLite is serverless and embedded, which means it is not intended as a replacement or competitor to other client-server databases like MySQL, PostgreSQL, SQL Server, Oracle. It is designed for an application to interact with the database engine using function calls directly."
+  },
+  "key": "23945581e022c8931f786ff5c7f928900a2fdd89cde1097a554de7774d152aa0",
+  "recorded_at": "2026-08-07T15:33:47+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Is SQLite a client-server database?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

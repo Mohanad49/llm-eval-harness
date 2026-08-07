@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8177,
+        0.813,
+        0.8002
+      ],
+      "retrieved": [
+        "vacuum.md#7",
+        "vacuum.md#12",
+        "vacuum.md#6"
+      ],
+      "retrieved_text": [
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\nThe VACUUM command with an INTO clause is an alternative to the\nbackup API for generating backup copies of a live database.\nThe advantage of using VACUUM INTO is that the resulting backup\ndatabase is minimal in size and hence the amount of filesystem\nI/O may be reduced. Also, all deleted content is purged from the\nbackup, leaving behind no forensic traces. On the other hand,\nthe backup API uses fewer CPU cycles and can be executed\nincrementally.\n\nThe filename in the INTO clause can be an arbitrary SQL expression\nthat evaluates to a string.\nThe file named by the INTO clause must not previously exist, or\nelse it must be an empty file, or the VACUUM INTO command will\nfail with an error.",
+        "VACUUM \u2014 3. How VACUUM works\n\nThe VACUUM INTO command works the same way except that it uses the file\nnamed on the INTO clause in place of the temporary database and omits the\nstep of copying the vacuumed database back over top of the original database.\n\nThe VACUUM command may change the ROWIDs of entries in any\ntables that do not have an explicit INTEGER PRIMARY KEY.\n\nA VACUUM will fail if there is an open transaction on the database\nconnection that is attempting to run the VACUUM. Unfinalized SQL\nstatements typically hold a read transaction open, so the VACUUM\nmight fail if there are unfinalized SQL statements on the same connection.\nVACUUM (but not VACUUM INTO) is a write operation and so if another\ndatabase connection is holding a lock that prevents writes, then\nthe VACUUM will fail.",
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\nIf the INTO clause is included, then the original database file is\nunchanged and a new database is created in a file named by the\nargument to the INTO clause.\nThe argument is a scalar expression, such as a text literal.\nThe new database will contain the same\nlogical content as the original database, fully vacuumed.\n\nThe VACUUM command with an INTO clause is an alternative to the\nbackup API for generating backup copies of a live database.\nThe advantage of using VACUUM INTO is that the resulting backup\ndatabase is minimal in size and hence the amount of filesystem\nI/O may be reduced. Also, all deleted content is purged from the\nbackup, leaving behind no forensic traces. On the other hand,\nthe backup API uses fewer CPU cycles and can be executed\nincrementally."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 724,
+    "latency_ms": 7876,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 58,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "VACUUM INTO creates a minimal-sized backup database by copying only the vacuumed data from the original database, omitting deleted content and reducing filesystem I/O. It also leaves the original database unchanged. The resulting backup database is created in a file named by an arbitrary SQL expression."
+  },
+  "key": "d65a5a93b17c201ecd45b4f4daf9619d81f924a86c03086626fb9989960c1501",
+  "recorded_at": "2026-08-07T15:22:18+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What does VACUUM INTO do?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

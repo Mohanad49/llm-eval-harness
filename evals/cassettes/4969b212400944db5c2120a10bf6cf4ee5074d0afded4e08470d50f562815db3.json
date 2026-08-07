@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8284,
+        0.8216,
+        0.8079
+      ],
+      "retrieved": [
+        "foreign-keys.md#20",
+        "foreign-keys.md#21",
+        "foreign-keys.md#23"
+      ],
+      "retrieved_text": [
+        "SQLite Foreign Key Support \u2014 2. Enabling Foreign Key Support\n\nAssuming the library is compiled with foreign key constraints enabled,\nit must still be enabled by the application at runtime, using the\nPRAGMA foreign_keys command. For example:\n\nsqlite> PRAGMA foreign_keys = ON;\n\nForeign key constraints are disabled by default\n(for backwards compatibility),\nso must be enabled separately for each database connection.\n(Note, however, that future releases of SQLite might change\nso that foreign key constraints enabled by default. Careful\ndevelopers will not\nmake any assumptions about whether or not foreign keys are enabled by\ndefault but will instead enable or disable them as necessary.)\nThe application can also use a PRAGMA foreign_keys statement to\ndetermine if foreign keys are currently enabled. The following\ncommand-line session demonstrates this:",
+        "SQLite Foreign Key Support \u2014 2. Enabling Foreign Key Support\n\nForeign key constraints are disabled by default\n(for backwards compatibility),\nso must be enabled separately for each database connection.\n(Note, however, that future releases of SQLite might change\nso that foreign key constraints enabled by default. Careful\ndevelopers will not\nmake any assumptions about whether or not foreign keys are enabled by\ndefault but will instead enable or disable them as necessary.)\nThe application can also use a PRAGMA foreign_keys statement to\ndetermine if foreign keys are currently enabled. The following\ncommand-line session demonstrates this:\n\nsqlite> PRAGMA foreign_keys;\n0\nsqlite> PRAGMA foreign_keys = ON;\nsqlite> PRAGMA foreign_keys;\n1\nsqlite> PRAGMA foreign_keys = OFF;\nsqlite> PRAGMA foreign_keys;\n0",
+        "SQLite Foreign Key Support \u2014 2. Enabling Foreign Key Support\n\nIt is not possible to enable or disable foreign key constraints\nin the middle of a multi-statement transaction (when SQLite\nis not in autocommit mode). Attempting to do so does not return\nan error; it simply has no effect."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 568,
+    "latency_ms": 8548,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 63,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "Enabling foreign key constraints in SQLite applies to a single connection, meaning that for each database file, foreign keys must be explicitly enabled or disabled. This setting is preserved across all statements within a single connection, but changes made during one transaction do not affect subsequent transactions until the transaction is committed and the connection closed."
+  },
+  "key": "4969b212400944db5c2120a10bf6cf4ee5074d0afded4e08470d50f562815db3",
+  "recorded_at": "2026-08-07T15:27:27+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Does enabling foreign keys in SQLite apply to the database file or to a single connection?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

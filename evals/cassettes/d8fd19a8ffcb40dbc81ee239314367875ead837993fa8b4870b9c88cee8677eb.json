@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8098,
+        0.8002,
+        0.7988
+      ],
+      "retrieved": [
+        "upsert.md#18",
+        "upsert.md#7",
+        "upsert.md#20"
+      ],
+      "retrieved_text": [
+        "UPSERT \u2014 2.2. Parsing Ambiguity\n\nINSERT INTO t1 SELECT * FROM t2 WHERE true\nON CONFLICT(x) DO UPDATE SET y=excluded.y;",
+        "UPSERT \u2014 2. Description\n\nUPSERT is a clause added to INSERT that causes the\nINSERT to behave as an UPDATE or a no-op if the INSERT would violate\na uniqueness constraint.\nUPSERT is not standard SQL. UPSERT in SQLite follows the\nsyntax established by PostgreSQL, with generalizations.\n\nAn UPSERT is an ordinary INSERT statement that is followed by\none or more ON CONFLICT clauses, as shown in the syntax diagram above.\n\nThe syntax in between the \"ON CONFLICT\" and \"DO\" keywords\nis called the \"conflict target\". The conflict target specifies a\nuniqueness constraint that will trigger the upsert. The conflict target\nmay be omitted on the last ON CONFLICT clause in the INSERT statement, but\nis required for all other ON CONFLICT clauses.",
+        "UPSERT \u2014 4. History\n\nUPSERT syntax was added to SQLite with version 3.24.0 (2018-06-04).\nThe original implementation closely followed the PostgreSQL syntax in that\nit only permitted a single ON CONFLICT clause and it required a\nconflict target for on DO UPDATE.\nThe syntax was generalized to permit multiple ON CONFLICT clauses and\nto allow DO UPDATE resolution without a conflict target in\nSQLite version 3.35.0 (2021-03-12)."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 480,
+    "latency_ms": 12739,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 55,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "The UPSERT clause is used to update the existing row when an INSERT hits a conflict. It follows the syntax of PostgreSQL and allows for multiple ON CONFLICT clauses, with or without a conflict target. The conflict target specifies a uniqueness constraint that will trigger the upsert."
+  },
+  "key": "d8fd19a8ffcb40dbc81ee239314367875ead837993fa8b4870b9c88cee8677eb",
+  "recorded_at": "2026-08-07T15:31:30+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Which SQLite clause updates the existing row when an INSERT hits a conflict?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

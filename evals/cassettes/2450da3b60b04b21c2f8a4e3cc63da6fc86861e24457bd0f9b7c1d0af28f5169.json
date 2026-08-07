@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7921,
+        0.7423,
+        0.7413
+      ],
+      "retrieved": [
+        "wal.md#1",
+        "wal.md#49",
+        "wal.md#5"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 1. Overview\n\n- WAL uses many fewer fsync() operations and is thus less vulnerable to\nproblems on systems where the fsync() system call is broken.\n\nBut there are also disadvantages:\n\n- All processes using a database must be on the same host computer;\nWAL does not work over a network filesystem. This is because WAL requires\nall processes to share a small amount of memory and processes on\nseparate host machines obviously cannot share memory with each other.\n\n- Transactions that involve changes against multiple ATTACHed\ndatabases are atomic for each individual database, but are not\natomic across all databases as a set.",
+        "Write-Ahead Logging \u2014 9. Sometimes Queries Return SQLITE_BUSY In WAL Mode\n\nThe second advantage of WAL-mode is that\nwriters do not block readers and readers do not block writers.\nThis is mostly true.\nBut there are some obscure cases where a query against a WAL-mode\ndatabase can return SQLITE_BUSY, so applications should be prepared\nfor that happenstance.\n\nCases where a query against a WAL-mode database can return SQLITE_BUSY\ninclude the following:\n\n-\n\nIf another database connection has the database mode open\nin exclusive locking mode then all queries against the\ndatabase will return SQLITE_BUSY. Both Chrome and Firefox open their\ndatabase files in exclusive locking mode, so attempts to read Chrome or\nFirefox databases while the applications are running will run into this\nproblem, for example.",
+        "Write-Ahead Logging \u2014 1. Overview\n\n- WAL works best with smaller transactions. WAL does\nnot work well for very large transactions. For transactions larger than\nabout 100 megabytes, traditional rollback journal modes will likely\nbe faster. For transactions in excess of a gigabyte, WAL mode may\nfail with an I/O or disk-full error.\nIt is recommended that one of the rollback journal modes be used for\ntransactions larger than a few dozen megabytes.\nBeginning with version 3.11.0 (2016-02-15),\nWAL mode works as efficiently with\nlarge transactions as does rollback mode."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 582,
+    "latency_ms": 9865,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 28,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "A disadvantage of using WAL mode is that all processes using the database must be on the same host computer, due to memory sharing requirements."
+  },
+  "key": "2450da3b60b04b21c2f8a4e3cc63da6fc86861e24457bd0f9b7c1d0af28f5169",
+  "recorded_at": "2026-08-07T15:25:34+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is a disadvantage of using WAL mode?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

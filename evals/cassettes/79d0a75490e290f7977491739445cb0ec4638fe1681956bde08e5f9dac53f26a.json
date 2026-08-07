@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8297,
+        0.8277,
+        0.8094
+      ],
+      "retrieved": [
+        "wal.md#13",
+        "wal.md#58",
+        "wal.md#37"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 2.2. Concurrency\n\nA checkpoint operation takes content from the WAL file\nand transfers it back into the original database file.\nA checkpoint can run concurrently with readers, however the checkpoint\nmust stop when it reaches a page in the WAL that is past the end mark\nof any current reader. The checkpoint has to stop at that point because\notherwise it might overwrite part of the database file that the reader\nis actively using. The checkpoint remembers (in the wal-index) how far\nit got and will resume transferring content from the WAL to the database\nfrom where it left off on the next invocation.\n\nThus a long-running read transaction can prevent a checkpointer from\nmaking progress. But presumably every read transaction will eventually\nend and the checkpointer will be able to continue.",
+        "Write-Ahead Logging \u2014 11.1. Bug Details\n\nThis is what happens:\n\n-\n\nOne connection does a checkpoint. This first checkpoint must be\ncomplete. In other words, the checkpoint must successfully copy all\ncontent from the WAL file back into the database and leave the WAL file\nin a state where it can potentially be reset.\n\n-\n\nShortly after the first checkpoint completes, a second checkpoint\nis started.\n\n-\n\nWhile the second checkpoint from step 2 is starting up, another database\nconnection commits a transaction that resets the WAL file and writes new\ncontent into the beginning of the WAL file.\n\n-\n\nDue to a data race, the second checkpoint from step 2 does not realize\nthat the WAL file has been reset by the transaction commit in step 3.\nThe second checkpoint leaves a field in the header of the WAL-Index set\nincorrectly. That field indicates that part of the WAL file has already\nbeen checkpointed, when in fact it has not been.",
+        "Write-Ahead Logging \u2014 6. Avoiding Excessively Large WAL Files\n\nCheckpoint starvation.\nA checkpoint is only able to run to completion, and reset the WAL file,\nif there are no other database connections using the WAL file. If another\nconnection has a read transaction open,\nthen the checkpoint cannot reset the WAL file because\ndoing so might delete content out from under the reader.\nThe checkpoint will do as much work as it can without upsetting the\nreader, but it cannot run to completion.\nThe checkpoint will start up again where it left off after the next\nwrite transaction. This repeats until some checkpoint is able to complete.\n\nHowever, if a database has many concurrent overlapping readers\nand there is always at least one active reader, then\nno checkpoints will be able to complete\nand hence the WAL file will grow without bound."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 697,
+    "latency_ms": 10966,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 81,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "A WAL (Write-Ahead Logging) checkpoint copies content from the WAL file back into the original database file. It stops when it reaches a page in the WAL that is past the end mark of any current reader, to prevent overwriting part of the active database being used by another transaction. The checkpoint will resume transferring content from the WAL to the database from where it left off on its next invocation."
+  },
+  "key": "79d0a75490e290f7977491739445cb0ec4638fe1681956bde08e5f9dac53f26a",
+  "recorded_at": "2026-08-07T15:24:17+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What happens during a WAL checkpoint?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

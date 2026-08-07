@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8146,
+        0.8107,
+        0.7999
+      ],
+      "retrieved": [
+        "without-rowid.md#6",
+        "without-rowid.md#19",
+        "without-rowid.md#0"
+      ],
+      "retrieved_text": [
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 2. Differences From Ordinary Rowid Tables\n\nThe WITHOUT ROWID syntax is an optimization. It provides no new\ncapabilities. Anything that can be done using a WITHOUT ROWID table\ncan also be done in exactly the same way, and exactly the same syntax,\nusing an ordinary rowid table. The only advantage of a WITHOUT ROWID\ntable is that it can sometimes use less disk space and/or perform a little\nfaster than an ordinary rowid table.\n\nFor the most part, ordinary rowid tables and WITHOUT ROWID tables\nare interchangeable. But there are some additional restrictions on\nWITHOUT ROWID tables that do not apply to ordinary rowid tables:\n\n-\n\nEvery WITHOUT ROWID table must have a PRIMARY KEY.\nAn attempt to create a WITHOUT ROWID table without a PRIMARY KEY results\nin an error.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 4. When To Use WITHOUT ROWID\n\nThe WITHOUT ROWID optimization is likely to be helpful for tables\nthat have non-integer or composite (multi-column) PRIMARY KEYs and that do\nnot store large strings or BLOBs.\n\nWITHOUT ROWID tables will work correctly (that is to say, they\nprovide the correct answer) for tables with a single INTEGER PRIMARY KEY.\nHowever, ordinary rowid tables will run faster in that case.\nHence, it is good design\nto avoid creating WITHOUT ROWID tables with single-column PRIMARY KEYs\nof type INTEGER.\n\nWITHOUT ROWID tables work best when individual rows are not too large.\nA good rule-of-thumb is that the average size of a single row in a\nWITHOUT ROWID table should be less than about 1/20th the size of\na database page. That means that rows should not contain more than about\n50 bytes each for a 1KiB page size or about 200 bytes each for 4KiB\npage size. WITHOUT ROWID tables will work (in the sense that\nthey get the correct answer) for arbitrarily large rows - up to 2GB in size -\nbut traditional rowid tables tend to work faster for large row sizes.\nThis is because rowid tables are implemented as B*-Trees where\nall content is stored in the leaves of the tree, whereas WITHOUT ROWID\ntables are implemented using ordinary B-Trees with content stored on both\nleaves and intermediate nodes. Storing content in\nintermediate nodes causes each intermediate node entry to take up more\nspace on the page and thus reduces the fan-out, increasing the search cost.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 1. Introduction\n\nBy default, every row in SQLite has a special column, usually called the\n\"rowid\", that uniquely identifies that row within the table. However\nif the phrase \"WITHOUT ROWID\" is added to the end of a CREATE TABLE statement,\nthen the special \"rowid\" column is omitted. There are sometimes\nspace and performance advantages to omitting the rowid.\n\nA WITHOUT ROWID table is a table that uses a\nClustered Index\nas the primary key."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 809,
+    "latency_ms": 15520,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 30,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "Every WITHOUT ROWID table must have a PRIMARY KEY. An attempt to create a WITHOUT ROWID table without a PRIMARY KEY results in an error."
+  },
+  "key": "d18ade6e0edbf309ab5ed88267e46e5095f7077d41a2896d4e6d8ef75193ae64",
+  "recorded_at": "2026-08-07T15:29:46+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What must every WITHOUT ROWID table have?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

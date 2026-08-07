@@ -11,7 +11,8 @@ help:
 	  'make validate    lint + typecheck + test' \
 	  'make sut         Run the system under test on :8099' \
 	  'make eval        Run the eval suite from cassettes (no model calls)' \
-	  'make eval-live   Run the eval suite against a live model and record cassettes'
+	  'make eval-live   Run the eval suite against a live model and record cassettes' \
+	  'make baseline    Compare the last run against the committed baseline'
 
 install:
 	@uv sync --all-extras
@@ -40,3 +41,6 @@ eval:
 
 eval-live:
 	@LLM_EVAL_MODE=record uv run pytest evals -p no:cacheprovider
+
+baseline:
+	@uv run llm-eval baseline

@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.6936,
+        0.6492,
+        0.6385
+      ],
+      "retrieved": [
+        "upsert.md#5",
+        "upsert.md#4",
+        "upsert.md#2"
+      ],
+      "retrieved_text": [
+        "UPSERT \u2014 1. Syntax\n\nNATURAL LEFT OUTER JOIN , RIGHT FULL INNER CROSS\n\nordering-term:\n\nexpr COLLATE collation-name DESC ASC NULLS FIRST NULLS LAST\n\nresult-column:\n\nexpr AS column-alias * table-name . *\n\ntable-or-subquery:\n\nschema-name . table-name AS table-alias INDEXED BY index-name NOT INDEXED table-function-name ( expr ) , AS table-alias ( select-stmt ) ( table-or-subquery ) , join-clause\n\nwindow-defn:\n\n( base-window-name PARTITION BY expr , ORDER BY ordering-term , frame-spec )\n\nframe-spec:\n\nGROUPS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING RANGE ROWS UNBOUNDED PRECEDING expr PRECEDING CURRENT ROW expr PRECEDING CURRENT ROW expr FOLLOWING expr PRECEDING CURRENT ROW expr FOLLOWING EXCLUDE CURRENT ROW EXCLUDE GROUP EXCLUDE TIES EXCLUDE NO OTHERS",
+        "UPSERT \u2014 1. Syntax\n\nWITH RECURSIVE common-table-expression , SELECT DISTINCT result-column , ALL FROM table-or-subquery join-clause , WHERE expr GROUP BY expr HAVING expr , WINDOW window-name AS window-defn , VALUES ( expr ) , , compound-operator select-core ORDER BY LIMIT expr ordering-term , OFFSET expr , expr\n\ncommon-table-expression:\n\ntable-name ( column-name ) AS NOT MATERIALIZED ( select-stmt ) ,\n\ncompound-operator:\n\nUNION UNION INTERSECT EXCEPT ALL\n\njoin-clause:\n\ntable-or-subquery join-operator table-or-subquery join-constraint\n\njoin-constraint:\n\nUSING ( column-name ) , ON expr\n\njoin-operator:\n\nNATURAL LEFT OUTER JOIN , RIGHT FULL INNER CROSS",
+        "UPSERT \u2014 1. Syntax\n\nfunction-arguments:\n\nDISTINCT expr , * ORDER BY ordering-term ,\n\nordering-term:\n\nexpr COLLATE collation-name DESC ASC NULLS FIRST NULLS LAST\n\nliteral-value:\n\nCURRENT_TIMESTAMP numeric-literal string-literal blob-literal NULL TRUE FALSE CURRENT_TIME CURRENT_DATE\n\nover-clause:\n\nOVER window-name ( base-window-name PARTITION BY expr , ORDER BY ordering-term , frame-spec )\n\nframe-spec:\n\nGROUPS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING RANGE ROWS UNBOUNDED PRECEDING expr PRECEDING CURRENT ROW expr PRECEDING CURRENT ROW expr FOLLOWING expr PRECEDING CURRENT ROW expr FOLLOWING EXCLUDE CURRENT ROW EXCLUDE GROUP EXCLUDE TIES EXCLUDE NO OTHERS"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 671,
+    "latency_ms": 7490,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 55,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "The reference material does not describe how to create a partitioned table in PostgreSQL. The reference material appears to be related to SQLite and discusses syntax for upsert operations, window functions, and recursive common table expressions, but it does not provide information on creating partitioned tables."
+  },
+  "key": "d56c500112ccda8e5864acc3053315294cecd2cb19e1666596f7b69022c85ce0",
+  "recorded_at": "2026-08-07T15:38:17+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How do I create a partitioned table in PostgreSQL?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

@@ -10,13 +10,39 @@ The harness is the deliverable. A small retrieval-augmented question answering
 service (`ragbot`) is included only so there is something real, and deliberately
 imperfect, to measure.
 
+## Why binary assertions are the wrong tool here
+
+A normal test asserts that a function returned the right value. It can do that because
+the function returns the same value every time; if it does not, the test is flaky and
+the flakiness is the bug. An LLM feature inverts that. Varying output is the system
+working as designed, so a suite that asserts equality is not testing the system, it is
+sampling it once and reporting the sample as a verdict.
+
+The cost is not that such a suite is imprecise. It is that the suite is **confidently
+wrong in a way that leaves no trace**. A case that fails one time in three is green two
+runs out of three, and on the third someone re-runs the pipeline and it goes green.
+Nothing in the output ever says "this result was a coin toss". The number on the
+dashboard has an error bar of unknown size and no error bar drawn.
+
+This project has the receipt. The same case, against the same model, the same prompt
+and the same corpus, passed in the morning and failed in the afternoon — and the
+failing answer was the *more accurate* of the two. Two runs, opposite verdicts, no
+change to the system.
+
+So the unit of measurement here is not a pass. It is a **pass rate over N draws, with
+the interval that N supports**, and three states that a single draw cannot tell apart:
+always, never, and sometimes. That last state is the LLM equivalent of a flaky test,
+and treating it as a first-class result — rather than as a pass or a failure depending
+on the day — is most of what this harness does. A case that is *sometimes* right has
+not been measured yet, and the honest thing to report about it is that, not a number.
+
 ## Delivery status
 
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Corpus, system under test, provider layer, versioned golden dataset, pytest integration | Implemented |
 | 2 | Scorers | Implemented. Judge measured at kappa 0.51 on one dimension and **not fit to gate on** — see below |
-| 3 | N-sampling, per-case thresholds, variance reporting, reproducibility controls | Planned |
+| 3 | N-sampling, per-case thresholds, variance reporting, baseline gating | Implemented |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Partial — prompts are versioned; nothing compares them yet |
 | 5 | Adversarial and red-team suite | Planned |
 | 6 | HTML report, JUnit XML for TestPulse ingestion, CI gating | Planned |
@@ -113,11 +139,32 @@ make validate    Lint, type check and unit tests
 make sut         Run the system under test on :8099
 make eval        Run the eval suite from recorded cassettes
 make eval-live   Run the eval suite against a live model and record cassettes
+make baseline    Compare the last run against the committed baseline
 ```
 
 `make validate` makes no model calls. `make eval` makes no model calls either — it
 replays recorded generations, which is what keeps the suite usable in CI and on a
 laptop. Only `make eval-live` talks to a model.
+
+### Sampling and the gate
+
+`LLM_EVAL_SAMPLES` sets the draws per case; the default is 1, which cannot detect
+instability and says so in the run summary. Five is the working default for a real run.
+
+```bash
+LLM_EVAL_SAMPLES=5 make eval-live      # record five draws per case
+llm-eval baseline --write              # once the numbers are worth comparing against
+llm-eval baseline                      # thereafter: check, and exit non-zero on a real drop
+```
+
+The gate is on the aggregate across the suite, not on individual cases, and a case that
+was unstable in either the baseline or the current run is reported but never counted as
+a regression. Both rules exist for the same reason: a gate that fires on noise is a gate
+that gets bypassed, and a bypassed gate is worse than none because it still looks like
+coverage.
+
+Writing the baseline is a separate command from checking against it. A tool that
+refreshes the numbers it measures against will report success indefinitely.
 
 ### Validating the judge
 

@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.7321,
+        0.732,
+        0.7308
+      ],
+      "retrieved": [
+        "autoincrement.md#6",
+        "without-rowid.md#11",
+        "autoincrement.md#5"
+      ],
+      "retrieved_text": [
+        "SQLite Autoincrement \u2014 2. Background\n\nThe normal ROWID selection algorithm described above\nwill generate monotonically increasing\nunique ROWIDs as long as you never use the maximum ROWID value and you never\ndelete the entry in the table with the largest ROWID.\nIf you ever delete rows or if you ever create a row with the maximum possible\nROWID, then ROWIDs from previously deleted rows might be reused when creating\nnew rows and newly created ROWIDs might not be in strictly ascending order.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 2. Differences From Ordinary Rowid Tables\n\nThe incremental blob I/O mechanism does not work\nfor WITHOUT ROWID tables.\nIncremental BLOB I/O uses the rowid to create an sqlite3_blob object for\ndoing the direct I/O. However, WITHOUT ROWID tables do not have a rowid,\nand so there is no way to create an sqlite3_blob object for a WITHOUT\nROWID table.\n\n-\n\nThe sqlite3_update_hook() interface does not fire callbacks for changes\nto a WITHOUT ROWID table.\nPart of the callback from sqlite3_update_hook() is the rowid of the table\nrow that has changed. However, WITHOUT ROWID tables do not have a rowid.\nHence, the update hook is not invoked when a WITHOUT ROWID table changes.",
+        "SQLite Autoincrement \u2014 2. Background\n\nIf no ROWID is specified on the insert, or if the specified ROWID has a value\nof NULL, then an appropriate ROWID is created\nautomatically. The usual algorithm is to give the newly created row\na ROWID that is one larger than the largest ROWID in the table prior\nto the insert. If the table is initially empty, then a ROWID of 1 is\nused. If the largest ROWID is equal to the largest possible integer\n(9223372036854775807) then the database\nengine starts picking positive candidate ROWIDs at random until it finds one\nthat is not previously used.\nIf no unused ROWID can be found after a reasonable number of attempts,\nthe insert operation fails with an SQLITE_FULL error.\nIf no negative ROWID values are inserted explicitly, then automatically\ngenerated ROWID values will always be greater than zero.\n\nThe normal ROWID selection algorithm described above\nwill generate monotonically increasing\nunique ROWIDs as long as you never use the maximum ROWID value and you never\ndelete the entry in the table with the largest ROWID.\nIf you ever delete rows or if you ever create a row with the maximum possible\nROWID, then ROWIDs from previously deleted rows might be reused when creating\nnew rows and newly created ROWIDs might not be in strictly ascending order."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 729,
+    "latency_ms": 9941,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 72,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "VACUUM does not change the rowids of existing rows. According to [autoincrement.md#6], deleting rows or inserting with the maximum possible ROWID can cause changes to the rowid ordering, but VACUUM only removes old data and updates the database's internal layout, it doesn't alter the actual values of the ROWIDs."
+  },
+  "key": "38eabadda950733454445fd6edc807568cc5d07914a6f4a0c4dd537d11eb4a89",
+  "recorded_at": "2026-08-07T15:21:43+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Can VACUUM change the rowids of existing rows?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

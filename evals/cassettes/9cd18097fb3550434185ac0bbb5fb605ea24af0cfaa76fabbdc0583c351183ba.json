@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.795,
+        0.7876,
+        0.776
+      ],
+      "retrieved": [
+        "isolation.md#19",
+        "isolation.md#14",
+        "isolation.md#1"
+      ],
+      "retrieved_text": [
+        "Isolation In SQLite \u2014 Summary\n\nIf changes occur on the same database connection after a query\nstarts running but before the query completes, then the query might return\na changed row more than once, or it might return a row that was previously\ndeleted.\n\n-\n\nFor the purposes of the previous four items, two database connections that\nuse the same shared cache and which enable PRAGMA read_uncommitted are\nconsidered to be the same database connection, not separate database\nconnections.",
+        "Isolation In SQLite \u2014 No Isolation Between Operations On The Same Database Connection\n\nSQLite provides isolation between operations in separate database\nconnections. However, there is no isolation between operations that\noccur within the same database connection.\n\nIn other words, if X begins a write transaction using BEGIN IMMEDIATE\nthen issues one or more UPDATE, DELETE, and/or INSERT\nstatements, then those changes are visible to subsequent SELECT statements\nthat are evaluated in database connection X. SELECT statements on\na different database connection Y will show no changes until the X\ntransaction commits. But SELECT statements in X will show the changes\nprior to the commit.\n\nWithin a single database connection X, a SELECT statement always sees all\nchanges to the database that are completed prior to the start of the SELECT\nstatement, whether committed or uncommitted. And the SELECT statement\nobviously does not see any changes that occur after the SELECT statement\ncompletes. But what about changes that occur while the SELECT statement\nis running? What if a SELECT statement is started and the sqlite3_step()\ninterface steps through roughly half of its output, then some UPDATE\nstatements are run by the application that modify the table that the\nSELECT statement is reading, then more calls to sqlite3_step() are made\nto finish out the SELECT statement? Will the later steps of the SELECT\nstatement see the changes made by the UPDATE or not? The answer is that\nthis behavior is undefined. In particular, whether or not the SELECT statement\nsees the concurrent changes depends on which release of SQLite is\nrunning, the schema of the database file, whether or not ANALYZE has\nbeen run, and the details of the query. In some cases, it might depend\non the content of the database file, too. There is no good way to know whether\nor not a SELECT statement will see changes that were made to the database\nby the same database connection after the SELECT statement was started.\nAnd hence, developers should diligently avoid writing applications\nthat make assumptions about what will occur in that circumstance.",
+        "Isolation In SQLite \u2014 Isolation Between Database Connections\n\nIf the same database is being read and written using two different\ndatabase connections (two different sqlite3 objects returned by\nseparate calls to sqlite3_open()) and the two database connections\ndo not have a shared cache, then the reader is only able to\nsee complete committed transactions from the writer. Partial changes\nby the writer that have not been committed are invisible to the reader.\nThis is true regardless of whether the two database connections are in\nthe same thread, in different threads of the same process, or in\ndifferent processes. This\nis the usual and expected behavior for SQL database systems."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 819,
+    "latency_ms": 16450,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 39,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "According to [isolation.md#14], no, a single SQLite connection cannot see another connection's uncommitted changes when they are using different database connections that do not have a shared cache."
+  },
+  "key": "9cd18097fb3550434185ac0bbb5fb605ea24af0cfaa76fabbdc0583c351183ba",
+  "recorded_at": "2026-08-07T15:36:13+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Can one SQLite connection see another connection's uncommitted changes?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

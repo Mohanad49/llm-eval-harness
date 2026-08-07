@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8172,
+        0.8028,
+        0.8005
+      ],
+      "retrieved": [
+        "transactions.md#1",
+        "isolation.md#13",
+        "isolation.md#11"
+      ],
+      "retrieved_text": [
+        "Transaction \u2014 2. Transactions\n\nNo reads or writes occur except within a transaction.\nAny command that accesses the database (basically, any SQL command,\nexcept a few PRAGMA statements)\nwill automatically start a transaction if\none is not already in effect. Automatically started transactions\nare committed when the last SQL statement finishes.\n\nTransactions can be started manually using the BEGIN\ncommand. Such transactions usually persist until the next\nCOMMIT or ROLLBACK command. But a transaction will also\nROLLBACK if the database is closed or if an error occurs\nand the ROLLBACK conflict resolution algorithm is specified.\nSee the documentation on the ON CONFLICT\nclause for additional information about the ROLLBACK\nconflict resolution algorithm.",
+        "Isolation In SQLite \u2014 Isolation And Concurrency\n\nIf X starts a transaction that will initially only read but X knows it\nwill eventually want to write and does not want to be troubled with\npossible SQLITE_BUSY_SNAPSHOT errors that arise because another connection\njumped ahead of it in line, then X can issue BEGIN IMMEDIATE to start\nits transaction instead of just an ordinary BEGIN. The BEGIN IMMEDIATE\ncommand goes ahead and starts a write transaction, and thus blocks all\nother writers. If the BEGIN IMMEDIATE operation succeeds, then no\nsubsequent operations in that transaction will ever fail with an\nSQLITE_BUSY error.",
+        "Isolation In SQLite \u2014 Isolation And Concurrency\n\nAn example: Suppose there are two database connections X and Y. X starts\na read transaction using BEGIN followed by one or more SELECT statements.\nThen Y comes along and runs an UPDATE statement to modify the database.\nX can subsequently do a SELECT against the records that Y modified but\nX will see the older unmodified entries because Y's changes are all\ninvisible to X while X is holding a read transaction. If X wants to see\nthe changes that Y made, then X must end its read transaction and\nstart a new one (by running COMMIT followed by another BEGIN.)\n\nAnother example: X starts a read transaction using BEGIN and SELECT, then\nY makes a changes to the database using UPDATE. Then X tries to make a\nchange to the database using UPDATE. The attempt by X to escalate its\ntransaction from a read transaction to a write transaction fails with an\nSQLITE_BUSY_SNAPSHOT error because the snapshot of the database being\nviewed by X is no longer the latest version of the database. If X were\nallowed to write, it would fork the history of the database file, which is\nsomething SQLite does not support. In order for X to write to the database,\nit must first release its snapshot (using ROLLBACK for example) then\nstart a new transaction with a subsequent BEGIN."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 723,
+    "latency_ms": 14780,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 58,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "According to [transactions.md#1], there are two transaction modes that can follow `BEGIN` in SQLite:\n\n1. Ordinary `BEGIN`: This mode starts an ordinary read or write transaction.\n2. `BEGIN IMMEDIATE`: This mode starts a write transaction, blocking all other writers."
+  },
+  "key": "f21f5b6a16e05f6b92ab57c0c4e0d998e4f1157aae45bf4d5736305add27917b",
+  "recorded_at": "2026-08-07T15:35:29+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What are the transaction modes that can follow BEGIN in SQLite?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

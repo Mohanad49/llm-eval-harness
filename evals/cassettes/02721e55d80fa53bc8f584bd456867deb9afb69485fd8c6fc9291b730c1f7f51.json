@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8287,
+        0.8261,
+        0.8241
+      ],
+      "retrieved": [
+        "nulls.md#2",
+        "nulls.md#5",
+        "nulls.md#6"
+      ],
+      "retrieved_text": [
+        "NULL Handling in SQLite Versus Other Database Engines\n\nSQLite was originally coded in such a way that the answer to\nall questions in the chart below would be \"Yes\". But the\nexperiments run on other SQL engines showed that none of them\nworked this way. So SQLite was modified to work the same as\nOracle, PostgreSQL, and DB2. This involved making NULLs\nindistinct for the purposes of the SELECT DISTINCT statement and\nfor the UNION operator in a SELECT. NULLs are still distinct\nin a UNIQUE column. This seems somewhat arbitrary, but the desire\nto be compatible with other engines outweighed that objection.\n\nIt is possible to make SQLite treat NULLs as distinct for the\npurposes of the SELECT DISTINCT and UNION. To do so, one should\nchange the value of the NULL_ALWAYS_DISTINCT #define in the\nsqliteInt.h source file and recompile.",
+        "NULL Handling in SQLite Versus Other Database Engines\n\nThe fact that NULLs are distinct for UNIQUE columns but are indistinct for\nSELECT DISTINCT and UNION continues to be puzzling. It seems that NULLs\nshould be either distinct everywhere or nowhere. And the SQL standards\ndocuments suggest that NULLs should be distinct everywhere. Yet as of\nthis writing, no SQL engine tested treats NULLs as distinct in a SELECT\nDISTINCT statement or in a UNION.\n\nThe following table shows the results of the NULL handling experiments.\n\nSQLite PostgreSQL Oracle Informix DB2 MS-SQL OCELOT\n\nAdding anything to null gives null Yes Yes Yes Yes Yes Yes Yes\n\nMultiplying null by zero gives null Yes Yes Yes Yes Yes Yes Yes",
+        "NULL Handling in SQLite Versus Other Database Engines\n\nMultiplying null by zero gives null Yes Yes Yes Yes Yes Yes Yes\n\nnulls are distinct in a UNIQUE column Yes Yes Yes No (Note 4) No Yes\n\nnulls are distinct in SELECT DISTINCT No No No No No No No\n\nnulls are distinct in a UNION No No No No No No No\n\n\"CASE WHEN null THEN 1 ELSE 0 END\" is 0? Yes Yes Yes Yes Yes Yes Yes\n\n\"null OR true\" is true Yes Yes Yes Yes Yes Yes Yes\n\n\"not (null AND false)\" is true Yes Yes Yes Yes Yes Yes Yes\n\nMySQL\n3.23.41 MySQL\n4.0.16 Firebird SQL\nAnywhere Borland\nInterbase\n\nAdding anything to null gives null Yes Yes Yes Yes Yes\n\nMultiplying null by zero gives null Yes Yes Yes Yes Yes\n\nnulls are distinct in a UNIQUE column Yes Yes Yes (Note 4) (Note 4)"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 707,
+    "latency_ms": 9045,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 70,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "According to the reference material, the answer is not explicitly stated for SQLite. The table comparing NULL handling in various SQL engines shows that \"nulls are distinct in a UNIQUE column\" for all listed databases except for Informix and Firebird (which were previously part of Borland/Interbase), but it does not specify what happens in SQLite."
+  },
+  "key": "02721e55d80fa53bc8f584bd456867deb9afb69485fd8c6fc9291b730c1f7f51",
+  "recorded_at": "2026-08-07T15:37:10+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Are two NULLs treated as equal in a UNIQUE column in SQLite?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

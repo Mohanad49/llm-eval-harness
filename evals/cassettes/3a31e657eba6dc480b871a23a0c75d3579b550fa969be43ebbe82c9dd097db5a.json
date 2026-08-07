@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8125,
+        0.8034,
+        0.7907
+      ],
+      "retrieved": [
+        "transactions.md#16",
+        "transactions.md#15",
+        "transactions.md#12"
+      ],
+      "retrieved_text": [
+        "Transaction \u2014 3. Response To Errors Within A Transaction\n\nFor all of these errors, SQLite attempts to undo just the one statement\nit was working on and leave changes from prior statements within the\nsame transaction intact and continue with the transaction. However,\ndepending on the statement being evaluated and the point at which the\nerror occurs, it might be necessary for SQLite to rollback and\ncancel the entire transaction. An application can tell which\ncourse of action SQLite took by using the\nsqlite3_get_autocommit() or\nsqlite3_txn_state() C-language interfaces.\n\nAn application might want to respond to the errors\nlisted above by explicitly issuing a ROLLBACK command. In that way,\nthe transaction state will always be the same after one of the errors\nabove. If the transaction has already been rolled back automatically\nby the error response, then the ROLLBACK command will fail with an\nerror, but no harm is caused by this.",
+        "Transaction \u2014 3. Response To Errors Within A Transaction\n\nIf certain kinds of errors occur within a transaction, the\ntransaction may or may not be rolled back automatically. The\nerrors that can cause an automatic rollback include:\n\n- SQLITE_FULL: database or disk full\n\n- SQLITE_IOERR: disk I/O error\n\n- SQLITE_INTERRUPT: operation interrupted by sqlite3_interrupt()\nor similar.\n\n- SQLITE_NOMEM: out of memory\n\nFor all of these errors, SQLite attempts to undo just the one statement\nit was working on and leave changes from prior statements within the\nsame transaction intact and continue with the transaction. However,\ndepending on the statement being evaluated and the point at which the\nerror occurs, it might be necessary for SQLite to rollback and\ncancel the entire transaction. An application can tell which\ncourse of action SQLite took by using the\nsqlite3_get_autocommit() or\nsqlite3_txn_state() C-language interfaces.",
+        "Transaction \u2014 2.3. Implicit versus explicit transactions\n\nThe explicit COMMIT command runs immediately, even if there are\npending SELECT statements. However, if there are pending\nwrite operations, the COMMIT command\nwill fail with an error code SQLITE_BUSY.\n\nAn attempt to execute COMMIT might also result in an SQLITE_BUSY return code\nif another thread or process has an open read connection.\nWhen COMMIT fails in this\nway, the transaction remains active and the COMMIT can be retried later\nafter the reader has had a chance to clear.\n\nIn very old versions of SQLite (before version 3.7.11 - 2012-03-20)\nthe ROLLBACK will fail with an error code\nSQLITE_BUSY if there are any pending queries. In more recent\nversions of SQLite, the ROLLBACK will proceed and pending statements\nwill often be aborted, causing them to return an SQLITE_ABORT or\nSQLITE_ABORT_ROLLBACK error.\nIn SQLite version 3.8.8 (2015-01-16) and later,\na pending read will continue functioning\nafter the ROLLBACK as long as the ROLLBACK does not modify the database\nschema."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 790,
+    "latency_ms": 5067,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 36,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "The COMMIT command, but only if no write operations are pending. If there are write operations pending, the COMMIT fails with an error code SQLITE_BUSY and leaves the transaction active."
+  },
+  "key": "3a31e657eba6dc480b871a23a0c75d3579b550fa969be43ebbe82c9dd097db5a",
+  "recorded_at": "2026-08-07T15:34:58+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Which SQLite statement undoes the work of the current transaction?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

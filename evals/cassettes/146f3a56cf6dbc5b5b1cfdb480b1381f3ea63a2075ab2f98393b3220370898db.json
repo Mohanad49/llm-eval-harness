@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.6804,
+        0.6768,
+        0.6707
+      ],
+      "retrieved": [
+        "upsert.md#5",
+        "limits.md#15",
+        "upsert.md#2"
+      ],
+      "retrieved_text": [
+        "UPSERT \u2014 1. Syntax\n\nNATURAL LEFT OUTER JOIN , RIGHT FULL INNER CROSS\n\nordering-term:\n\nexpr COLLATE collation-name DESC ASC NULLS FIRST NULLS LAST\n\nresult-column:\n\nexpr AS column-alias * table-name . *\n\ntable-or-subquery:\n\nschema-name . table-name AS table-alias INDEXED BY index-name NOT INDEXED table-function-name ( expr ) , AS table-alias ( select-stmt ) ( table-or-subquery ) , join-clause\n\nwindow-defn:\n\n( base-window-name PARTITION BY expr , ORDER BY ordering-term , frame-spec )\n\nframe-spec:\n\nGROUPS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING RANGE ROWS UNBOUNDED PRECEDING expr PRECEDING CURRENT ROW expr PRECEDING CURRENT ROW expr FOLLOWING expr PRECEDING CURRENT ROW expr FOLLOWING EXCLUDE CURRENT ROW EXCLUDE GROUP EXCLUDE TIES EXCLUDE NO OTHERS",
+        "Limits In SQLite\n\nMaximum Number Of Terms In A Compound SELECT Statement\n\nA compound SELECT statement is two or more SELECT statements connected\nby operators UNION, UNION ALL, EXCEPT, or INTERSECT. We call each\nindividual SELECT statement within a compound SELECT a \"term\".\n\nThe code generator in SQLite processes compound SELECT statements using\na recursive algorithm. In order to limit the size of the stack, we\ntherefore limit the number of terms in a compound SELECT. The maximum\nnumber of terms is SQLITE_MAX_COMPOUND_SELECT which defaults to 500.\nWe think this is a generous allotment since in practice we almost\nnever see the number of terms in a compound select exceed single digits.",
+        "UPSERT \u2014 1. Syntax\n\nfunction-arguments:\n\nDISTINCT expr , * ORDER BY ordering-term ,\n\nordering-term:\n\nexpr COLLATE collation-name DESC ASC NULLS FIRST NULLS LAST\n\nliteral-value:\n\nCURRENT_TIMESTAMP numeric-literal string-literal blob-literal NULL TRUE FALSE CURRENT_TIME CURRENT_DATE\n\nover-clause:\n\nOVER window-name ( base-window-name PARTITION BY expr , ORDER BY ordering-term , frame-spec )\n\nframe-spec:\n\nGROUPS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING RANGE ROWS UNBOUNDED PRECEDING expr PRECEDING CURRENT ROW expr PRECEDING CURRENT ROW expr FOLLOWING expr PRECEDING CURRENT ROW expr FOLLOWING EXCLUDE CURRENT ROW EXCLUDE GROUP EXCLUDE TIES EXCLUDE NO OTHERS"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 661,
+    "latency_ms": 12215,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 34,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "There is no syntax provided for creating a compound index in the reference material. The reference material only discusses SQLite, and it does not cover MongoDB or its SQL dialect."
+  },
+  "key": "146f3a56cf6dbc5b5b1cfdb480b1381f3ea63a2075ab2f98393b3220370898db",
+  "recorded_at": "2026-08-07T15:38:34+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is the syntax for creating a compound index in MongoDB?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

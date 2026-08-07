@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.9084,
+        0.8992,
+        0.8976
+      ],
+      "retrieved": [
+        "quirks.md#23",
+        "quirks.md#24",
+        "quirks.md#26"
+      ],
+      "retrieved_text": [
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 8. Double-quoted String Literals Are Accepted\n\nThe SQL standard requires double-quotes around identifiers\nand single-quotes around string literals. For example:\n\n- \"this is a legal SQL column name\"\n\n- 'this is an SQL string literal'\n\nSQLite accepts both of the above. But, in an effort to be compatible\nwith MySQL 3.x (which was one of the most widely used RDBMSes\nwhen SQLite was first being designed) SQLite will also interpret\na double-quotes string as\nstring literal if it does not match any valid identifier.\n\nThis misfeature means that a misspelled double-quoted\nidentifier will be interpreted as a string literal, rather than generating\nan error.\nIt also lures developers who are new to the SQL language into the\nbad habit of using double-quoted string literals when they\nreally need to learn to use the correct single-quoted string literal form.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 8. Double-quoted String Literals Are Accepted\n\nThis misfeature means that a misspelled double-quoted\nidentifier will be interpreted as a string literal, rather than generating\nan error.\nIt also lures developers who are new to the SQL language into the\nbad habit of using double-quoted string literals when they\nreally need to learn to use the correct single-quoted string literal form.\n\nIn hindsight, we should not have tried to make SQLite accept MySQL 3.x\nsyntax, and should have never allowed double-quoted string literals.\nHowever, there are countless applications that make use of\ndouble-quoted string literals and so we continue to support\nthat capability to avoid breaking legacy.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 8. Double-quoted String Literals Are Accepted\n\nAs of SQLite 3.29.0 (2019-07-10) the use of double-quoted\nstring literals can be disabled at run-time using the\nSQLITE_DBCONFIG_DQS_DDL and SQLITE_DBCONFIG_DQS_DML actions\nto sqlite3_db_config(). The default settings can be altered\nat compile-time using the -DSQLITE_DQS=N compile-time\noption. Application developers are encouraged to compile using\n-DSQLITE_DQS=0 in order to disable the double-quoted string literal\nmisfeature by default. If that is not possible, then disable\ndouble-quoted string literals for individual database connections\nusing C-code like this:\n\nsqlite3_db_config(db, SQLITE_DBCONFIG_DQS_DDL, 0, (void*)0);\nsqlite3_db_config(db, SQLITE_DBCONFIG_DQS_DML, 0, (void*)0);"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 742,
+    "latency_ms": 6230,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 45,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "Yes, SQLite accepts both single-quoted and double-quoted string literals. This feature was originally adopted to be compatible with MySQL 3.x syntax but is now deprecated and can be disabled at run-time or compile-time."
+  },
+  "key": "71f46293f5dc71675551b05cbe8cd6ae99d856535e8274ad9941a6f9bf21a8ae",
+  "recorded_at": "2026-08-07T15:32:21+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Does SQLite accept double-quoted string literals?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}
