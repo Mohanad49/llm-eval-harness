@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8322,
+        0.8252,
+        0.8247
+      ],
+      "retrieved": [
+        "transactions.md#1",
+        "transactions.md#7",
+        "isolation.md#13"
+      ],
+      "retrieved_text": [
+        "Transaction \u2014 2. Transactions\n\nNo reads or writes occur except within a transaction.\nAny command that accesses the database (basically, any SQL command,\nexcept a few PRAGMA statements)\nwill automatically start a transaction if\none is not already in effect. Automatically started transactions\nare committed when the last SQL statement finishes.\n\nTransactions can be started manually using the BEGIN\ncommand. Such transactions usually persist until the next\nCOMMIT or ROLLBACK command. But a transaction will also\nROLLBACK if the database is closed or if an error occurs\nand the ROLLBACK conflict resolution algorithm is specified.\nSee the documentation on the ON CONFLICT\nclause for additional information about the ROLLBACK\nconflict resolution algorithm.",
+        "Transaction \u2014 2.2. DEFERRED, IMMEDIATE, and EXCLUSIVE transactions\n\nTransactions can be DEFERRED, IMMEDIATE, or EXCLUSIVE.\nThe default transaction behavior is DEFERRED.\n\nDEFERRED means that the transaction does not actually\nstart until the database is first accessed. Internally,\nthe BEGIN DEFERRED statement merely sets a flag on the database\nconnection that turns off the automatic commit that would normally\noccur when the last statement finishes. This causes the transaction\nthat is automatically started to persist until an explicit\nCOMMIT or ROLLBACK or until a rollback is provoked by an error\nor an ON CONFLICT ROLLBACK clause. If the first statement after\nBEGIN DEFERRED is a SELECT, then a read transaction is started.\nSubsequent write statements will upgrade the transaction to a\nwrite transaction if possible, or return SQLITE_BUSY. If the\nfirst statement after BEGIN DEFERRED is a write statement, then\na write transaction is started.",
+        "Isolation In SQLite \u2014 Isolation And Concurrency\n\nIf X starts a transaction that will initially only read but X knows it\nwill eventually want to write and does not want to be troubled with\npossible SQLITE_BUSY_SNAPSHOT errors that arise because another connection\njumped ahead of it in line, then X can issue BEGIN IMMEDIATE to start\nits transaction instead of just an ordinary BEGIN. The BEGIN IMMEDIATE\ncommand goes ahead and starts a write transaction, and thus blocks all\nother writers. If the BEGIN IMMEDIATE operation succeeds, then no\nsubsequent operations in that transaction will ever fail with an\nSQLITE_BUSY error."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 790,
+    "latency_ms": 16246,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 111,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 2,
+    "text": "According to the reference material, there are two ways to begin a transaction in SQLite:\n\n1. Using the `BEGIN` command without any arguments (this starts a DEFERRED transaction).\n2. Using the `BEGIN IMMEDIATE` command (which starts an IMMEDIATE transaction).\n\nHowever, since you're asking for which statement begins a transaction in general, and not specifying whether it's DEFERRED or IMMEDIATE, I'll say that:\n\nThe `BEGIN` command begins a transaction in SQLite.\n\n(No additional information is needed to answer this question.)"
+  },
+  "key": "8d616631dd2af2932b3c2f8fc53228f6069ac632d25f6c8379ddfbedae1981dd",
+  "recorded_at": "2026-08-07T20:52:22+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Which statement begins a transaction in SQLite?",
+    "sample_index": 2,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}
