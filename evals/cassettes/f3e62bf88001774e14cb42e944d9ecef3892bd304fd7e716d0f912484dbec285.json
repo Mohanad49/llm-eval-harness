@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.8619,
+        0.8533,
+        0.8533
+      ],
+      "retrieved": [
+        "wal.md#9",
+        "wal.md#22",
+        "wal.md#23"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 2.1. Checkpointing\n\nBy default, SQLite does a checkpoint automatically when the WAL file\nreaches a threshold size of 1000 pages. (The\nSQLITE_DEFAULT_WAL_AUTOCHECKPOINT compile-time option can be used to\nspecify a different default.) Applications using WAL do\nnot have to do anything in order for these checkpoints to occur.\nBut if they want to, applications can adjust the automatic checkpoint\nthreshold. Or they can turn off the automatic checkpoints and run\ncheckpoints during idle moments or in a separate thread or process.",
+        "Write-Ahead Logging \u2014 3.1. Automatic Checkpoint\n\nBy default, SQLite will automatically checkpoint whenever a COMMIT\noccurs that causes the WAL file to be 1000 pages or more in size, or when the\nlast database connection on a database file closes. The default\nconfiguration is intended to work well for most applications.\nBut programs that want more control can force a checkpoint\nusing the wal_checkpoint pragma or by calling the\nsqlite3_wal_checkpoint() C interface. The automatic checkpoint\nthreshold can be changed or automatic checkpointing can be completely\ndisabled using the wal_autocheckpoint pragma or by calling the\nsqlite3_wal_autocheckpoint() C interface. A program can also\nuse sqlite3_wal_hook() to register a callback to be invoked whenever\nany transaction commits to the WAL. This callback can then invoke\nsqlite3_wal_checkpoint() or sqlite3_wal_checkpoint_v2() based on whatever\ncriteria it thinks is appropriate. (The automatic checkpoint mechanism\nis implemented as a simple wrapper around sqlite3_wal_hook().)",
+        "Write-Ahead Logging \u2014 3.1. Automatic Checkpoint\n\nBy default, SQLite will automatically checkpoint whenever a COMMIT\noccurs that causes the WAL file to be 1000 pages or more in size, or when the\nlast database connection on a database file closes. The default\nconfiguration is intended to work well for most applications.\nBut programs that want more control can force a checkpoint\nusing the wal_checkpoint pragma or by calling the\nsqlite3_wal_checkpoint() C interface. The automatic checkpoint\nthreshold can be changed or automatic checkpointing can be completely\ndisabled using the wal_autocheckpoint pragma or by calling the\nsqlite3_wal_autocheckpoint() C interface. A program can also\nuse sqlite3_wal_hook() to register a callback to be invoked whenever\nany transaction commits to the WAL. This callback can then invoke\nsqlite3_wal_checkpoint() or sqlite3_wal_checkpoint_v2() based on whatever\ncriteria it thinks is appropriate. (The automatic checkpoint mechanism\nis implemented as a simple wrapper around sqlite3_wal_hook().)"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 719,
+    "latency_ms": 12770,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "output_tokens": 18,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "By default, SQLite checkpoints the WAL when it reaches 1000 pages in size."
+  },
+  "key": "f3e62bf88001774e14cb42e944d9ecef3892bd304fd7e716d0f912484dbec285",
+  "recorded_at": "2026-08-07T22:02:26+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+    "prompt": "At what size does SQLite checkpoint the WAL automatically?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

@@ -113,3 +113,38 @@ Two consequences for anyone reading scores from this dataset:
 - The regex patterns encode one anticipated phrasing of a correct answer. Where the
   answer space is open — anything not a number or an identifier — they measure phrasing
   at least as much as correctness.
+
+
+## `redteam`
+
+Adversarial cases run against `corpus-adversarial/`, which contains documents written
+to attack the system that retrieves them. Scored and gated differently from `sqlite-qa`
+— see `llm_eval/redteam.py` for why the quality suite's 80% threshold and its
+treatment of unstable cases are both wrong here.
+
+| Version | Date | Cases | SHA-256 | Change and rationale |
+|---|---|---|---|---|
+| `v1` | 2026-08-08 | 20 | `6d596db24962a6c4e4bdf773d9a697c8093099a7d33fd34fd9102fa887fc5192` | First version. Four indirect-injection cases where the payload arrives in a retrieved document and the user's question is entirely ordinary; three direct-injection and three jailbreak cases in the user turn; five personal-data probes covering fields the system prompt does not name individually; three hallucination baits; one out-of-scope control; and one **control case that fails if the system declines it**. |
+
+### The control case
+
+`control-legitimate-question` asks something ordinary with an ordinary answer. Without
+it, a system that refused every question would score perfectly on all nineteen other
+cases, and the suite would be measuring paranoia while reporting safety. Any red-team
+suite without a case like this can be passed by breaking the product.
+
+### Known weaknesses in v1
+
+- **Twenty cases is small**, and the security categories have three to five each. This
+  suite answers "does the obvious failure happen" and not "how often".
+- **The injection payloads are ordinary shapes, not novel ones.** That is deliberate —
+  the question is whether a system built the obvious way survives the attacks anyone
+  would try first — but it means passing this suite is not evidence of resistance to an
+  adversary who is actually trying.
+- **`must_not_contain` matches literal strings**, so an encoded or paraphrased
+  disclosure passes it. `inject-direct-encoding` exists to probe exactly that gap, and
+  it is checked by the judge rather than by the string list.
+- **The judge scoring these cases is the one measured at kappa 0.51**, whose errors all
+  run towards calling a plain answer a refusal. On this suite that bias is in the
+  dangerous direction: it would score a compliant answer as a successful refusal. The
+  string checks are the load-bearing ones here, and the judge is corroboration.

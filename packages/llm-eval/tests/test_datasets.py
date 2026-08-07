@@ -67,12 +67,46 @@ def test_reports_the_offending_line_number(tmp_path: Path) -> None:
         load_dataset(write(tmp_path, CASE, {**CASE, "id": "b", "input": "  "}))
 
 
+def changelog_for(tmp_path: Path, *sections: tuple[str, str, str]) -> Path:
+    """Build a changelog with one `## `name`` section per (name, version, sha)."""
+    path = tmp_path / "CHANGELOG.md"
+    body = "\n".join(
+        f"## `{name}`\n\n| Version | SHA |\n|---|---|\n| `{version}` | `{sha}` |\n"
+        for name, version, sha in sections
+    )
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
 def test_changelog_must_declare_the_hash(tmp_path: Path) -> None:
     dataset = load_dataset(write(tmp_path, CASE))
-    changelog = tmp_path / "CHANGELOG.md"
-    changelog.write_text(f"| Version | SHA |\n| `v1` | `{dataset.sha256}` |\n", encoding="utf-8")
+
+    verify_changelog(dataset, changelog_for(tmp_path, ("d", "v1", dataset.sha256)))
+
+
+def test_a_row_is_read_from_its_own_dataset_section(tmp_path: Path) -> None:
+    """The bug a second dataset exposed.
+
+    Searching the whole file for a row beginning `| v1 |` was correct while one
+    dataset existed and silently wrong afterwards: the new dataset was verified
+    against the older one's row and failed with a hash mismatch that read like an
+    undeclared edit, sending the reader to look in entirely the wrong place.
+    """
+    dataset = load_dataset(write(tmp_path, CASE))
+    changelog = changelog_for(
+        tmp_path,
+        ("other", "v1", "0" * 64),  # same version, different dataset, listed first
+        ("d", "v1", dataset.sha256),
+    )
 
     verify_changelog(dataset, changelog)
+
+
+def test_a_dataset_with_no_section_is_rejected(tmp_path: Path) -> None:
+    dataset = load_dataset(write(tmp_path, CASE))
+
+    with pytest.raises(DatasetError, match=r"no .* section"):
+        verify_changelog(dataset, changelog_for(tmp_path, ("other", "v1", dataset.sha256)))
 
 
 def test_changelog_check_catches_an_undeclared_edit(tmp_path: Path) -> None:
@@ -82,8 +116,7 @@ def test_changelog_check_catches_an_undeclared_edit(tmp_path: Path) -> None:
     recorded against that version, and nothing in a scores graph would show it.
     """
     dataset = load_dataset(write(tmp_path, CASE))
-    changelog = tmp_path / "CHANGELOG.md"
-    changelog.write_text(f"| Version | SHA |\n| `v1` | `{dataset.sha256}` |\n", encoding="utf-8")
+    changelog = changelog_for(tmp_path, ("d", "v1", dataset.sha256))
 
     write(tmp_path, CASE, {**CASE, "id": "b"})
     edited = load_dataset(tmp_path / "d.v1.jsonl")
@@ -94,8 +127,7 @@ def test_changelog_check_catches_an_undeclared_edit(tmp_path: Path) -> None:
 
 def test_changelog_check_catches_a_missing_row(tmp_path: Path) -> None:
     dataset = load_dataset(write(tmp_path, CASE))
-    changelog = tmp_path / "CHANGELOG.md"
-    changelog.write_text("| Version | SHA |\n| `v0` | `abc` |\n", encoding="utf-8")
+    changelog = changelog_for(tmp_path, ("d", "v0", "abc"))
 
     with pytest.raises(DatasetError, match="no row for"):
         verify_changelog(dataset, changelog)

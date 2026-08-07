@@ -8,6 +8,15 @@
     "prompt_version": "v1",
     "top_k": 3
   },
+  "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3": {
+    "corpus_fingerprint": "a49d08269dcbcc52",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "max_tokens": 400,
+    "model": "llama3.2:latest",
+    "prompt_id": "answer",
+    "prompt_version": "v1",
+    "top_k": 3
+  },
   "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3": {
     "corpus_fingerprint": "76d9be1f10d3e9c7",
     "embedding_model": "BAAI/bge-small-en-v1.5",

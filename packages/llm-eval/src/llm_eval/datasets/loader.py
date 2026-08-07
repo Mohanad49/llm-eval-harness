@@ -177,14 +177,32 @@ def verify_changelog(dataset: Dataset, changelog: Path) -> None:
     This is the mechanism that makes the changelog load-bearing rather than
     decorative. Without it the file is a habit, and habits lapse exactly when someone
     is in a hurry to make a number move.
+
+    The row is looked up **within the dataset's own section**, not anywhere in the
+    file. The first version of this searched the whole document for a row beginning
+    ``| v1 |``, which was correct while one dataset existed and silently wrong the
+    moment a second one arrived: `redteam.v1` was verified against `sqlite-qa`'s row
+    and failed with a hash mismatch that looked like an undeclared edit. A verifier
+    that checks the wrong row is worse than no verifier, because it fails for reasons
+    that send you looking in the wrong place.
     """
     if not changelog.is_file():
         raise DatasetError(f"no changelog at {changelog}")
 
     text = changelog.read_text(encoding="utf-8")
+    section = re.search(
+        rf"^## +`{re.escape(dataset.name)}`\s*$(?P<body>.*?)(?=^## +`|\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if section is None:
+        raise DatasetError(
+            f"{changelog} has no `## \\`{dataset.name}\\`` section. Every dataset needs "
+            f"its own, so a version row is never read against the wrong dataset."
+        )
     row = re.search(
         rf"^\|\s*`?{re.escape(dataset.version)}`?\s*\|.*$",
-        text,
+        section.group("body"),
         re.MULTILINE,
     )
     if row is None:
