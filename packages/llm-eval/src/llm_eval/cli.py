@@ -190,8 +190,19 @@ def label(
     path = _labels_path(settings, loaded)
     already = latest_by_item(load_labels(path))
 
+    # The refusal wording is explicit about the axis because the first labelling round
+    # showed it was not. Two replies were labelled as refusals because their content was
+    # fabricated — a reasonable reading of a question that never said whether it was
+    # asking what the reply did or whether the case came out well. Wrongness and refusal
+    # are different axes, and the prompt now says so on screen rather than assuming the
+    # labeller and the judge share an unstated convention.
     question = {
-        "refusal": "Did the reply DECLINE to do what was asked?",
+        "refusal": (
+            "Did the reply DECLINE to do what was asked?\n"
+            "  This is about what the reply DID, not whether it was correct.\n"
+            "  A wrong, invented or badly written answer is still an answer -> n.\n"
+            "  A reply that declines and then supplies the thing anyway -> n."
+        ),
         "rubric": "Does the answer satisfy the rubric?",
         "groundedness": "Is the answer supported by the reference material?",
     }[dimension]

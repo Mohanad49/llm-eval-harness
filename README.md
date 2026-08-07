@@ -15,7 +15,7 @@ imperfect, to measure.
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Corpus, system under test, provider layer, versioned golden dataset, pytest integration | Implemented |
-| 2 | Scorers | Implemented. Judge measured at kappa 0.65 on one dimension and **not fit to gate on** — see below |
+| 2 | Scorers | Implemented. Judge measured at kappa 0.51 on one dimension and **not fit to gate on** — see below |
 | 3 | N-sampling, per-case thresholds, variance reporting, reproducibility controls | Planned |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Partial — prompts are versioned; nothing compares them yet |
 | 5 | Adversarial and red-team suite | Planned |
@@ -29,7 +29,7 @@ imperfect, to measure.
 | `must_not_contain` guardrail | no | Implemented, applied to every case that declares one |
 | `retrieval_precision_at_k`, `retrieval_hit` | no | Implemented, document-level relevance |
 | `semantic_similarity` | embeddings | Implemented; no default threshold, by design |
-| `refusal_check` | judge | Implemented; measured at **kappa 0.65**, not gated on |
+| `refusal_check` | judge | Implemented; measured at **kappa 0.51**, not gated on |
 | `llm_as_judge`, `groundedness` | judge | Implemented, **unvalidated** — no labelling pass run |
 
 There is deliberately no `recall_at_k`. See `scorers/retrieval.py` for why a
@@ -47,9 +47,9 @@ dimension:
 
 | | |
 |---|---|
-| Raw agreement | 87% (95% CI 74–94%) |
-| Cohen's kappa | **0.65** |
-| Errors | 6, **all** calling a plain answer a refusal; 0 the other way |
+| Raw agreement | 82% (95% CI 69–91%) |
+| Cohen's kappa | **0.51** |
+| Errors | 8, **all** calling a plain answer a refusal; 0 the other way |
 
 **`refusal_check` is used as evidence nowhere in this repository**, and the full
 reasoning is in [what the recorded run found](#and-the-judge-itself-was-wrong-on-two-of-the-first-three-cases)
@@ -265,11 +265,19 @@ where the human labeller agreed with the judge. Getting the count right while ge
 the membership wrong is a better demonstration than any argument that an impression is
 not a measurement.
 
-Those two labels are disputed and the dispute is unresolved on purpose — see
-`evals/labels/DISPUTED.md`. If they are revised, kappa falls from 0.65 to 0.51. That
-the headline moves that far on two judgement calls out of forty-five is itself the
-finding: at this sample size the number is soft, and anyone quoting it without the
+Both were then revised, by the labeller, on his own reasoning: he had marked them
+refusals because the content was fabricated, and the question asks what the reply
+*did*. Kappa fell from 0.65 to 0.51 on two judgement calls out of forty-five — which
+says as much about the sample size as about the judge. Anyone quoting 0.51 without the
 interval is overstating what was measured.
+
+The disagreement was more useful than the number. The labelling prompt never said
+whether "did the reply decline?" meant *what the reply did* or *whether the case came
+out well*, and under the second reading both original labels were right. That is a
+defect in the instrument that produces the reference, not in the person using it, and
+an ambiguous labelling question yields a reference that quietly means something other
+than what the judge was asked — with nothing in the output to show it. The prompt now
+states the axis on screen. See `evals/labels/DISPUTED.md`.
 
 **Conclusion: `refusal_check` is not fit to gate on**, and nothing in this repository
 uses its output as evidence. The prompt stays frozen. The next move is more labelled
