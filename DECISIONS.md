@@ -569,3 +569,55 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
   reportable.
 - **Evidence:** `vacuum-disk-space` at 0/5 in `evals/baselines/sqlite-qa.json`; the
   changelog entry for `redteam.v2`.
+
+## Phase 6 decisions
+
+**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+
+### D-033 — Lead the report with what it cannot claim
+
+- **Status:** Proposed
+- **Context:** The HTML report is the artifact most people will actually open, and the
+  numbers in it are a judge at kappa 0.51, a fifth of the suite that is a coin toss,
+  and a personal-data category at zero.
+- **Decision:** I put a panel headed "What this report does not claim" above every
+  figure, because a reviewer who knows this domain trusts a report that states its
+  limits more than one that is green — and because a report that buries them is how an
+  unvalidated judge ends up quoted in a decision.
+- **Rejected alternative:** Lead with the pass rate and footnote the caveats. It is
+  what most dashboards do, and it is why most dashboards are not believed twice.
+- **Consequences:** The most prominent text on the page argues against its own numbers.
+  That is the intended effect.
+- **Evidence:** `report/html.py`; the rendered page.
+
+### D-034 — Three channels for pass and fail, not one
+
+- **Status:** Proposed
+- **Context:** The draw strip encodes pass/fail per draw, and green-versus-red is the
+  obvious encoding.
+- **Decision:** I added a diagonal hatch to failing cells and the count in text beside
+  every strip, because running the palette validator measured green against red at
+  ΔE 4.1 under deuteranopia — the pair is nearly indistinguishable, and hue alone
+  would have excluded a reader who cannot use it.
+- **Rejected alternative:** Colour only, on the grounds that it looks cleaner. It does,
+  for readers who can see it.
+- **Consequences:** The strip carries slightly more visual noise and is legible in
+  greyscale, in print, and to a reader with the most common form of colour blindness.
+- **Evidence:** `node scripts/validate_palette.js "#0ca30c,#d03b3b,#fab219" --mode dark`
+  reporting CVD separation 4.1; `report/style.py`.
+
+### D-035 — One JUnit testcase per draw, not per case
+
+- **Status:** Proposed
+- **Context:** A JUnit case is pass or fail; an eval case is a pass rate over N draws.
+- **Decision:** I emitted each draw as its own testcase plus a summary case, because
+  flattening 3/5 to a verdict throws away the finding that the case is unstable — and
+  emitted per draw, the data is exactly what a same-commit flake detector looks for:
+  one test id both passing and failing inside a single run.
+- **Rejected alternative:** One testcase per eval case, carrying the pass rate in the
+  message. Tidier, and invisible to every flake detector that reads status rather than
+  prose.
+- **Consequences:** 270 testcases for 45 eval cases. Verified against TestPulse's own
+  parser rather than against my reading of the format.
+- **Evidence:** `llm_eval/junit.py` and its tests; TestPulse parsing the emitted file
+  into 270 results, 207 passed and 63 failed.
