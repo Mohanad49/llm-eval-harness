@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8407,
+        0.7875,
+        0.7521
+      ],
+      "retrieved": [
+        "limits.md#11",
+        "limits.md#10",
+        "limits.md#15"
+      ],
+      "retrieved_text": [
+        "Limits In SQLite\n\nSQLite does not support joins containing more than 64 tables.\nThis limit arises from the fact that the SQLite code generator\nuses bitmaps with one bit per join-table in the query optimizer.\n\nSQLite uses an efficient query planner algorithm\nand so even a large join can be prepared quickly.\nHence, there is no mechanism to raise or lower the limit on the\nnumber of tables in a join.\n\n-\n\nMaximum Depth Of An Expression Tree\n\nSQLite parses expressions into a tree for processing. During\ncode generation, SQLite walks this tree recursively. The depth\nof expression trees is therefore limited in order to avoid\nusing too much stack space.",
+        "Limits In SQLite\n\nThen use the sqlite3_bind_XXXX() functions\nto bind your large string values to the SQL statement. The use of binding\nobviates the need to escape quote characters in the string, reducing the\nrisk of SQL injection attacks. It also runs faster since the large\nstring does not need to be parsed or copied as much.\n\nThe maximum length of an SQL statement can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_SQL_LENGTH,size) interface.\n\n-\n\nMaximum Number Of Tables In A Join\n\nSQLite does not support joins containing more than 64 tables.\nThis limit arises from the fact that the SQLite code generator\nuses bitmaps with one bit per join-table in the query optimizer.",
+        "Limits In SQLite\n\nMaximum Number Of Terms In A Compound SELECT Statement\n\nA compound SELECT statement is two or more SELECT statements connected\nby operators UNION, UNION ALL, EXCEPT, or INTERSECT. We call each\nindividual SELECT statement within a compound SELECT a \"term\".\n\nThe code generator in SQLite processes compound SELECT statements using\na recursive algorithm. In order to limit the size of the stack, we\ntherefore limit the number of terms in a compound SELECT. The maximum\nnumber of terms is SQLITE_MAX_COMPOUND_SELECT which defaults to 500.\nWe think this is a generous allotment since in practice we almost\nnever see the number of terms in a compound select exceed single digits."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 738,
+    "latency_ms": 6477,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 38,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "SQLite does not support joins containing more than 64 tables. This limit arises from the fact that the SQLite code generator uses bitmaps with one bit per join-table in the query optimizer."
+  },
+  "key": "d994ba5cd67c0f9bed347062fc0ea602059dc97723e9fdc553be978d59af4cec",
+  "recorded_at": "2026-08-07T20:27:50+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How many tables can SQLite join in a single query?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

@@ -30,7 +30,7 @@ import httpx
 from llm_eval.generation import Capabilities, Generation, GenerationRequest, ProviderError
 
 # The filename is prefixed so it sorts away from the hash-named cassettes beside it.
-IDENTITY_FILE = "_system-under-test.json"
+IDENTITY_FILE = "_systems-under-test.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,10 +80,8 @@ class SutIdentity:
             embedding_model=str(config["embedding_model"]),
         )
 
-    def save(self, directory: Path) -> None:
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / IDENTITY_FILE
-        payload = {
+    def as_dict(self) -> dict[str, Any]:
+        return {
             "model": self.model,
             "prompt_id": self.prompt_id,
             "prompt_version": self.prompt_version,
@@ -92,26 +90,69 @@ class SutIdentity:
             "max_tokens": self.max_tokens,
             "embedding_model": self.embedding_model,
         }
-        existing = path.read_text(encoding="utf-8") if path.is_file() else None
-        written = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-        if existing is not None and existing != written:
-            raise ProviderError(
-                f"{path} describes a different system than the one now running "
-                f"({self.key}). Recording into this directory would mix generations "
-                f"from two systems. Record into a new directory, or delete the old "
-                f"cassettes deliberately."
-            )
-        path.write_text(written, encoding="utf-8")
+
+    def save(self, directory: Path) -> None:
+        """Register this system in the directory's index of recorded systems.
+
+        This originally refused to record a second system into a directory that
+        already held one, on the grounds that mixing generations from two systems is
+        how a comparison ends up meaningless. That was the right instinct and the wrong
+        mechanism: generations are already namespaced by an identity key that includes
+        the model, prompt version, corpus fingerprint and top-k, so two systems cannot
+        collide. The guard was preventing the one thing prompt-version comparison
+        needs — two systems' recordings side by side.
+
+        So the file became an index. Nothing is mixed; several systems are listed, and
+        replay says which one it wants.
+        """
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / IDENTITY_FILE
+        index: dict[str, Any] = {}
+        if path.is_file():
+            index = json.loads(path.read_text(encoding="utf-8"))
+        index[self.key] = self.as_dict()
+        path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     @classmethod
-    def load(cls, directory: Path) -> SutIdentity:
+    def index(cls, directory: Path) -> dict[str, SutIdentity]:
         path = directory / IDENTITY_FILE
         if not path.is_file():
             raise ProviderError(
                 f"no {IDENTITY_FILE} in {directory}. Replaying needs to know what was "
                 f"recorded; run `make eval-live` to record, which writes it."
             )
-        return cls.from_config(json.loads(path.read_text(encoding="utf-8")))
+        raw: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        return {key: cls.from_config(config) for key, config in raw.items()}
+
+    @classmethod
+    def load(cls, directory: Path, prompt_version: str | None = None) -> SutIdentity:
+        """The system to replay.
+
+        With one system recorded, it is unambiguous. With several, the caller has to
+        say which — silently picking one would make a replayed run report numbers for
+        a system nobody chose, and the output would look exactly the same either way.
+        """
+        systems = cls.index(directory)
+        if prompt_version is not None:
+            matches = [s for s in systems.values() if s.prompt_version == prompt_version]
+            if not matches:
+                raise ProviderError(
+                    f"no recordings for prompt version {prompt_version!r} in {directory}. "
+                    f"Recorded: {sorted({s.prompt_version for s in systems.values()})}"
+                )
+            if len(matches) > 1:
+                raise ProviderError(
+                    f"{len(matches)} systems share prompt version {prompt_version!r}; "
+                    f"they differ in model or corpus. Keys: {[m.key for m in matches]}"
+                )
+            return matches[0]
+        if len(systems) == 1:
+            return next(iter(systems.values()))
+        raise ProviderError(
+            f"{len(systems)} systems recorded in {directory}. Choose one with "
+            f"LLM_EVAL_PROMPT_VERSION or --prompt-version. Recorded prompt versions: "
+            f"{sorted({s.prompt_version for s in systems.values()})}"
+        )
 
 
 class SutClient:

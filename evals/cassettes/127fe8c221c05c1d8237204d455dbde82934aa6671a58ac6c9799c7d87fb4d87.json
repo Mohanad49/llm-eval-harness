@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8788,
+        0.863,
+        0.8396
+      ],
+      "retrieved": [
+        "limits.md#7",
+        "limits.md#8",
+        "limits.md#6"
+      ],
+      "retrieved_text": [
+        "Limits In SQLite\n\n- The number of terms in the SET clause of an UPDATE statement\n\n- The number of columns in the result set of a SELECT statement\n\n- The number of terms in a GROUP BY or ORDER BY clause\n\n- The number of values in an INSERT statement\n\nThe default setting for SQLITE_MAX_COLUMN is 2000. You can change it\nat compile time to values as large as 32767. On the other hand, many\nexperienced database designers will argue that a well-normalized database\nwill never need more than 100 columns in a table.\n\nIn most applications, the number of columns is small - a few dozen.\nThere are places in the SQLite code generator that use algorithms\nthat are O(N\u00b2) where N is the number of columns.\nSo if you redefine SQLITE_MAX_COLUMN to be a\nreally huge number and you generate SQL that uses a large number of\ncolumns, you may find that sqlite3_prepare_v2()\nruns slowly.",
+        "Limits In SQLite\n\nIn most applications, the number of columns is small - a few dozen.\nThere are places in the SQLite code generator that use algorithms\nthat are O(N\u00b2) where N is the number of columns.\nSo if you redefine SQLITE_MAX_COLUMN to be a\nreally huge number and you generate SQL that uses a large number of\ncolumns, you may find that sqlite3_prepare_v2()\nruns slowly.\n\nThe maximum number of columns can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_COLUMN,size) interface.\n\n-\n\nMaximum Length Of An SQL Statement\n\nThe maximum number of bytes in the text of an SQL statement is\nlimited to SQLITE_MAX_SQL_LENGTH which defaults to 1,000,000,000.",
+        "Limits In SQLite\n\nDuring part of SQLite's INSERT and SELECT processing, the complete\ncontent of each row in the database is encoded as a single BLOB.\nSo the SQLITE_MAX_LENGTH parameter also determines the maximum\nnumber of bytes in a row.\n\nThe maximum string or BLOB length can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_LENGTH,size) interface.\n\n-\n\nMaximum Number Of Columns\n\nThe SQLITE_MAX_COLUMN compile-time parameter is used to set an upper\nbound on:\n\n- The number of columns in a table\n\n- The number of columns in an index\n\n- The number of columns in a view\n\n- The number of terms in the SET clause of an UPDATE statement"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 811,
+    "latency_ms": 4626,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 24,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "The default setting for SQLITE_MAX_COLUMN, which limits the number of columns in a table, is 2000."
+  },
+  "key": "127fe8c221c05c1d8237204d455dbde82934aa6671a58ac6c9799c7d87fb4d87",
+  "recorded_at": "2026-08-07T20:27:16+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is the default limit on the number of columns in a SQLite table?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

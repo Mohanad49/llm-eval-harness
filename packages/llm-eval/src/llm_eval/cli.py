@@ -29,9 +29,11 @@ import typer
 
 from llm_eval.agreement import measure
 from llm_eval.baseline import DEFAULT_TOLERANCE, compare, load_baseline, save_baseline
+from llm_eval.comparison import RunProfile, measure_cost
+from llm_eval.comparison import compare_prompts as compare_runs
 from llm_eval.config import Settings, load_settings
 from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
-from llm_eval.generation import Generation, GenerationRequest, ProviderError
+from llm_eval.generation import Generation, GenerationRequest, Provider, ProviderError
 from llm_eval.judge import Judge, JudgeError, Verdict
 from llm_eval.labels import (
     DIMENSIONS,
@@ -42,10 +44,11 @@ from llm_eval.labels import (
     load_labels,
     pair_with_judge,
 )
+from llm_eval.plugin import score_case
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
 from llm_eval.providers.recording import CassetteMissError
-from llm_eval.sampling import SampleSummary
+from llm_eval.sampling import SampleSummary, summarise
 from llm_eval.scorers import registered
 from llm_eval.sut import SutClient, SutIdentity
 
@@ -62,6 +65,41 @@ def _load(settings: Settings, dataset_name: str) -> Dataset:
     return dataset
 
 
+def _replay_provider(settings: Settings) -> Provider:
+    return wrap_for_mode(
+        settings.model_copy(update={"mode": "replay"}),
+        inner_name="ragbot",
+        make_inner=lambda: SutClient(settings.sut_url, settings.sut_timeout_s),
+    )
+
+
+def _draws(
+    settings: Settings, dataset: Dataset, identity: SutIdentity, samples: int
+) -> Iterator[tuple[EvalCase, list[Generation]]]:
+    """Every recorded draw of every case, for one system.
+
+    A case with some but not all of its draws recorded is skipped rather than scored
+    on a partial set: five draws and two draws are different measurements, and mixing
+    them in one aggregate weights the partial case wrongly without saying so.
+    """
+    provider = _replay_provider(settings)
+    for case in dataset.cases:
+        generations: list[Generation] = []
+        for index in range(samples):
+            request = GenerationRequest(
+                model=identity.key,
+                prompt=case.input,
+                max_tokens=identity.max_tokens,
+                sample_index=index,
+            )
+            try:
+                generations.append(provider.generate(request))
+            except CassetteMissError:
+                break
+        if len(generations) == samples:
+            yield case, generations
+
+
 def _recorded_answers(
     settings: Settings, dataset: Dataset
 ) -> Iterator[tuple[EvalCase, Generation]]:
@@ -72,7 +110,7 @@ def _recorded_answers(
     caller is explicitly working through whatever has been recorded so far, and
     stopping at the first gap would make a partial cassette set unusable.
     """
-    identity = SutIdentity.load(settings.cassettes)
+    identity = SutIdentity.load(settings.cassettes, settings.prompt_version)
     provider = wrap_for_mode(
         settings.model_copy(update={"mode": "replay"}),
         inner_name="ragbot",
@@ -266,6 +304,49 @@ def label(
         done += 1
 
     typer.echo(f"\n{done} label(s) written to {path}")
+
+
+@app.command()
+def compare_prompts(
+    dataset: str = typer.Option(..., help="Dataset identity, e.g. sqlite-qa.v1"),
+    baseline_version: str = typer.Option(..., "--baseline", help="Prompt version, e.g. v1"),
+    candidate: str = typer.Option(..., "--candidate", help="Prompt version, e.g. v2"),
+    samples: int = typer.Option(5, help="Draws per case; both sides must have this many"),
+) -> None:
+    """Diff two prompt versions on the same golden set: quality and cost together.
+
+    Reads only recorded draws, so it makes no model calls and both versions must have
+    been recorded first. Quality and cost are printed side by side and never combined —
+    there is no exchange rate between pass rate and tokens that is not an opinion.
+    """
+    settings = load_settings()
+    loaded = _load(settings, dataset)
+    try:
+        left = SutIdentity.load(settings.cassettes, baseline_version)
+        right = SutIdentity.load(settings.cassettes, candidate)
+    except ProviderError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+
+    profiles = []
+    for identity in (left, right):
+        summaries: dict[str, SampleSummary] = {}
+        generations: list[Generation] = []
+        for case, draws in _draws(settings, loaded, identity, samples):
+            summaries[case.case_id] = summarise(
+                [all(s.passed for s in score_case(case, g)) for g in draws]
+            )
+            generations.extend(draws)
+        if not summaries:
+            typer.echo(
+                f"no complete {samples}-draw recordings for {identity.key}. "
+                f"Record them with LLM_EVAL_SAMPLES={samples} make eval-live.",
+                err=True,
+            )
+            raise typer.Exit(1)
+        profiles.append(RunProfile(identity.key, summaries, measure_cost(generations)))
+
+    typer.echo(compare_runs(profiles[0], profiles[1]).report())
 
 
 @app.command()

@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     # every unrecorded case fail on replay until the extra draws exist.
     samples: int = 1
 
+    # Which recorded system to replay, when the cassette directory holds more than one.
+    # Only needed once a second prompt version has been recorded.
+    prompt_version: str | None = None
+
     sut_url: str = "http://127.0.0.1:8099"
     sut_timeout_s: float = 600.0
 
