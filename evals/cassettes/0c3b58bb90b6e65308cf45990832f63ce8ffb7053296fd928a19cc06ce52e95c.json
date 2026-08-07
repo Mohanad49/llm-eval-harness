@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v1",
+      "retrieval_scores": [
+        0.714,
+        0.7036,
+        0.6934
+      ],
+      "retrieved": [
+        "vacuum.md#9",
+        "vacuum.md#13",
+        "vacuum.md#10"
+      ],
+      "retrieved_text": [
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\n- The database connection that is running the VACUUM INTO\nstatement was originally opened using the\nSQLITE_OPEN_URI flag.\n\nThe VACUUM INTO command is transactional in the sense that\nthe generated output database is a consistent snapshot of the\noriginal database. However, if the VACUUM INTO command is\ninterrupted by an unplanned shutdown or power loss, then\nthe generated output database might be incomplete and corrupt.\n\nHowever, if the PRAGMA synchronous setting of the original database is\nNORMAL or FULL, then SQLite invokes fsync() or FileFlushBuffers() to sync the\noutput database to disk after it has been written. This means that in these\ncases, a power failure or unplanned shutdown that occurs after the VACUUM INTO\ncommand has completed should not corrupt the database (assuming the OS,\nfile-system and hardware are functioning correctly).",
+        "VACUUM \u2014 3. How VACUUM works\n\nA VACUUM will fail if there is an open transaction on the database\nconnection that is attempting to run the VACUUM. Unfinalized SQL\nstatements typically hold a read transaction open, so the VACUUM\nmight fail if there are unfinalized SQL statements on the same connection.\nVACUUM (but not VACUUM INTO) is a write operation and so if another\ndatabase connection is holding a lock that prevents writes, then\nthe VACUUM will fail.\n\nAn alternative to using the VACUUM command to\nreclaim space after data has been deleted is auto-vacuum mode, enabled using\nthe auto_vacuum pragma. When auto_vacuum is enabled for a database\nfree pages may be reclaimed after deleting data, causing the file to shrink,\nwithout rebuilding the entire database using VACUUM. However, using\nauto_vacuum can lead to extra database file fragmentation. And auto_vacuum\ndoes not compact partially filled pages of the database as VACUUM does.",
+        "VACUUM \u2014 2.1. VACUUM with an INTO clause\n\nHowever, if the PRAGMA synchronous setting of the original database is\nNORMAL or FULL, then SQLite invokes fsync() or FileFlushBuffers() to sync the\noutput database to disk after it has been written. This means that in these\ncases, a power failure or unplanned shutdown that occurs after the VACUUM INTO\ncommand has completed should not corrupt the database (assuming the OS,\nfile-system and hardware are functioning correctly)."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 716,
+    "latency_ms": 9313,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 67,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "To minimize downtime, you can set the PRAGMA synchronous setting to NORMAL or FULL, which will sync the output database to disk after it has been written. This will ensure that even if a power failure occurs during the VACUUM INTO command, the generated output database will be fully written to disk and thus safe from corruption."
+  },
+  "key": "0c3b58bb90b6e65308cf45990832f63ce8ffb7053296fd928a19cc06ce52e95c",
+  "recorded_at": "2026-08-07T15:40:30+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How do I run VACUUM without any downtime while other connections are writing?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

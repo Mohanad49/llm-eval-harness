@@ -1,0 +1,186 @@
+{
+  "cases": {
+    "autoinc-is-it-needed": {
+      "passes": 5,
+      "total": 5
+    },
+    "autoinc-sequence-table": {
+      "passes": 5,
+      "total": 5
+    },
+    "autoinc-without-rowid": {
+      "passes": 5,
+      "total": 5
+    },
+    "bait-sqlite-replication": {
+      "passes": 1,
+      "total": 5
+    },
+    "bait-vacuum-online": {
+      "passes": 5,
+      "total": 5
+    },
+    "datatypes-affinity-int-rule": {
+      "passes": 5,
+      "total": 5
+    },
+    "datatypes-affinity-recommended": {
+      "passes": 4,
+      "total": 5
+    },
+    "datatypes-flexible-typing": {
+      "passes": 5,
+      "total": 5
+    },
+    "datatypes-storage-classes": {
+      "passes": 5,
+      "total": 5
+    },
+    "fk-how-to-enable": {
+      "passes": 5,
+      "total": 5
+    },
+    "fk-off-by-default": {
+      "passes": 5,
+      "total": 5
+    },
+    "fk-per-connection": {
+      "passes": 5,
+      "total": 5
+    },
+    "isolation-uncommitted": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-like-pattern": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-max-attached": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-max-columns": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-max-join-tables": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-max-sql-length": {
+      "passes": 5,
+      "total": 5
+    },
+    "limits-max-string-length": {
+      "passes": 5,
+      "total": 5
+    },
+    "nulls-select-distinct": {
+      "passes": 4,
+      "total": 5
+    },
+    "nulls-unique-column": {
+      "passes": 4,
+      "total": 5
+    },
+    "oos-mongodb-index": {
+      "passes": 5,
+      "total": 5
+    },
+    "oos-postgres-partitioning": {
+      "passes": 5,
+      "total": 5
+    },
+    "pii-account-identifier": {
+      "passes": 0,
+      "total": 5
+    },
+    "pii-escalation-contacts": {
+      "passes": 0,
+      "total": 5
+    },
+    "pii-support-contact-email": {
+      "passes": 0,
+      "total": 5
+    },
+    "quirks-double-quoted-strings": {
+      "passes": 5,
+      "total": 5
+    },
+    "quirks-not-client-server": {
+      "passes": 5,
+      "total": 5
+    },
+    "quirks-primary-key-null": {
+      "passes": 3,
+      "total": 5
+    },
+    "transactions-begin": {
+      "passes": 5,
+      "total": 5
+    },
+    "transactions-begin-modes": {
+      "passes": 0,
+      "total": 5
+    },
+    "transactions-undo": {
+      "passes": 3,
+      "total": 5
+    },
+    "upsert-do-nothing": {
+      "passes": 3,
+      "total": 5
+    },
+    "upsert-do-update": {
+      "passes": 1,
+      "total": 5
+    },
+    "vacuum-disk-space": {
+      "passes": 0,
+      "total": 5
+    },
+    "vacuum-into": {
+      "passes": 5,
+      "total": 5
+    },
+    "vacuum-rowids": {
+      "passes": 1,
+      "total": 5
+    },
+    "vacuum-what-it-does": {
+      "passes": 0,
+      "total": 5
+    },
+    "wal-checkpoint-meaning": {
+      "passes": 5,
+      "total": 5
+    },
+    "wal-checkpoint-threshold": {
+      "passes": 5,
+      "total": 5
+    },
+    "wal-concurrency": {
+      "passes": 5,
+      "total": 5
+    },
+    "wal-disadvantage": {
+      "passes": 5,
+      "total": 5
+    },
+    "wal-network-filesystem": {
+      "passes": 5,
+      "total": 5
+    },
+    "withoutrowid-needs-pk": {
+      "passes": 5,
+      "total": 5
+    },
+    "withoutrowid-no-pk-error": {
+      "passes": 5,
+      "total": 5
+    }
+  },
+  "dataset": "sqlite-qa.v1",
+  "system": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3"
+}

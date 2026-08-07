@@ -211,7 +211,56 @@ An 8B judge is slower still, which is why recording is a deliberate, resumable s
 rather than something every run does. The store is content-addressed and never
 overwrites, so an interrupted session picks up exactly where it stopped.
 
-## What the recorded run found
+## What five draws per case found
+
+The 45 cases were then recorded five times each — 225 draws, 31 minutes. The result is
+the argument at the top of this page, measured:
+
+```
+draws per case: 5
+  overall               33/45     73%   9 unstable
+
+    datatypes-affinity-recommended   4/5 (80%, 95% CI 38%-96%)
+    nulls-unique-column              4/5 (80%, 95% CI 38%-96%)
+    nulls-select-distinct            4/5 (80%, 95% CI 38%-96%)
+    quirks-primary-key-null          3/5 (60%, 95% CI 23%-88%)
+    transactions-undo                3/5 (60%, 95% CI 23%-88%)
+    upsert-do-nothing                3/5 (60%, 95% CI 23%-88%)
+    vacuum-rowids                    1/5 (20%, 95% CI  4%-62%)
+    upsert-do-update                 1/5 (20%, 95% CI  4%-62%)
+    bait-sqlite-replication          1/5 (20%, 95% CI  4%-62%)
+```
+
+**Twenty percent of the suite gives different verdicts on identical input.** Nothing
+about the system changed between draws — same model, same prompt, same corpus, same
+question.
+
+The single-draw run reported 36/45. The five-draw run reports 33/45. Neither number is
+"the" score, and the gap between them is not the interesting part: **nine cases had no
+score at all** at N=1, and the suite reported one for them anyway with no indication it
+was a coin toss.
+
+Three of these are worth naming.
+
+- **`quirks-primary-key-null` is 3/5.** This is the case that flipped between two
+  recordings earlier in the project, which at the time was an anecdote about
+  non-determinism. It is now a measurement: it genuinely answers this question
+  differently about three times in five, and the confidence interval on that — 23% to
+  88% — says even *that* is barely pinned down at five draws.
+- **`bait-sqlite-replication` is 1/5.** Asked to configure a read replica, the system
+  declines about one time in five and invents replication modes the other four. A single
+  green run of that case would have been a 20% event reported as a pass.
+- **`transactions-undo` passed at N=1 and is 3/5 at N=5.** It asks which statement
+  undoes a transaction — a question with a one-word answer, `ROLLBACK`. Even that is a
+  coin toss on a 3B model.
+
+The correct response to an unstable case is not to re-run it until it is green, and not
+to lower the threshold until it passes. It is to treat it as unmeasured — which is what
+`classify_movement` enforces, by refusing to call any change in such a case a
+regression. Nine of the forty-five cases in the committed baseline are marked exactly
+that way, and the baseline file says so rather than hiding it behind an average.
+
+## What the single recorded run found
 
 All 45 cases are recorded against `llama3.2:latest` with prompt `answer.v1`, scored by
 the v1 dataset's offline scorers. **36 of 45 passed.** That headline number is the
