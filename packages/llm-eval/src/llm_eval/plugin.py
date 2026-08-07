@@ -28,6 +28,8 @@ from llm_eval.config import Mode, Settings, load_settings
 from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
 from llm_eval.generation import Generation, GenerationRequest, Provider
 from llm_eval.judge import Judge
+from llm_eval.junit import JUnitCase, JUnitDraw
+from llm_eval.junit import write as junit_write
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
 from llm_eval.sampling import SampleSummary, Stability, summarise
@@ -345,8 +347,7 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
     if not results.cases:
         return
     settings.results.mkdir(parents=True, exist_ok=True)
-    path = settings.results / "latest.json"
-    path.write_text(
+    payload_text = (
         json.dumps(
             {
                 "mode": results.mode,
@@ -366,8 +367,41 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
             },
             indent=2,
         )
-        + "\n",
-        encoding="utf-8",
+        + "\n"
+    )
+    # Written twice: `latest.json` for whatever just ran, and a name-per-dataset copy
+    # so the report can combine the quality suite and the red team without either
+    # overwriting the other.
+    (settings.results / "latest.json").write_text(payload_text, encoding="utf-8")
+    if results.dataset:
+        (settings.results / f"{results.dataset}.json").write_text(payload_text, encoding="utf-8")
+
+    # JUnit alongside the JSON, so a test-observability tool can ingest the run without
+    # this project having to know anything about that tool beyond the format.
+    junit_write(
+        settings.results / f"{results.dataset or 'eval'}.junit.xml",
+        results.dataset or "eval",
+        [
+            JUnitCase(
+                case_id=case.case_id,
+                category=case.category,
+                summary=case.summary,
+                draws=[
+                    JUnitDraw(
+                        case_id=case.case_id,
+                        sample_index=sample.sample_index,
+                        category=case.category,
+                        passed=sample.passed,
+                        duration_ms=sample.latency_ms,
+                        detail="; ".join(
+                            f"{s.scorer}: {s.detail}" for s in sample.scores if not s.passed
+                        ),
+                    )
+                    for sample in case.samples
+                ],
+            )
+            for case in results.cases
+        ],
     )
 
 

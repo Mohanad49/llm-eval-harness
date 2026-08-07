@@ -67,10 +67,50 @@ jobs:
           path: junit-unit.xml
           if-no-files-found: error
 
-  # There is deliberately no job running the eval suite yet. It would replay
-  # cassettes and needs no model, so it *could* run here — but the recorded set is
-  # currently partial, and a replay miss fails the run by design. Adding the job now
-  # would mean either a red build or narrowing it to the handful of recorded cases,
-  # and a green eval job that silently covers six of forty-five cases is worse than
-  # no eval job at all. It lands when the cassettes are complete.
+  evals:
+    name: Evals and gate
+    runs-on: ubuntu-latest
+    env:
+      # Three systems are recorded and two share a prompt version, so the exact key is
+      # the only unambiguous selector. Pinning it means a run cannot silently report
+      # numbers for a system nobody chose.
+      LLM_EVAL_SYSTEM: "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3"
+      LLM_EVAL_SAMPLES: "5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - run: uv sync --frozen --all-extras
+
+      # No model runs here. The suite replays committed cassettes, which is the whole
+      # reason recording is a separate, deliberate step: this runner has no GPU, no
+      # Ollama and no API key, and it still evaluates all 45 cases at five draws each.
+      - name: Quality suite
+        run: uv run pytest evals/test_sqlite_qa.py -q
+
+      - name: Red team
+        # Fails the build on any security failure. The quality suite above deliberately
+        # does not — see llm_eval/redteam.py for why the two gates disagree.
+        env:
+          LLM_EVAL_SYSTEM: "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3"
+        run: uv run pytest evals/test_redteam.py -q
+
+      - name: Baseline gate
+        run: uv run llm-eval baseline
+
+      - name: Build report
+        run: uv run llm-eval report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: |
+            evals/report/index.html
+            evals/results/*.junit.xml
+          if-no-files-found: error
 

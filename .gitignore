@@ -15,8 +15,9 @@ __pycache__/
 # Embedding model weights, downloaded on first use and pinned by name in config.
 .fastembed-cache/
 
-# Run output
-evals/results/
+# Run output. The per-dataset results, the JUnit and the report are committed — they
+# are what a reader without a model has to go on — so only the scratch copy is ignored.
+evals/results/latest.json
 junit-*.xml
 coverage.xml
 .coverage

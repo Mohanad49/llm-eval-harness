@@ -35,6 +35,12 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+# The stylesheet is CSS held in a Python string. Wrapping its declarations at 100
+# columns to satisfy a Python line-length rule makes the CSS materially harder to read
+# and does nothing for the Python around it.
+"packages/llm-eval/src/llm_eval/report/style.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

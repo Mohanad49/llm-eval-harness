@@ -32,7 +32,7 @@ from llm_eval.baseline import DEFAULT_TOLERANCE, compare, load_baseline, save_ba
 from llm_eval.comparison import RunProfile, measure_cost
 from llm_eval.comparison import compare_prompts as compare_runs
 from llm_eval.config import Settings, load_settings
-from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
+from llm_eval.datasets import Dataset, DatasetError, EvalCase, load_dataset, verify_changelog
 from llm_eval.generation import Generation, GenerationRequest, Provider, ProviderError
 from llm_eval.judge import Judge, JudgeError, Verdict
 from llm_eval.labels import (
@@ -48,6 +48,7 @@ from llm_eval.plugin import score_case
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
 from llm_eval.providers.recording import CassetteMissError
+from llm_eval.report import Suite, render
 from llm_eval.sampling import SampleSummary, summarise
 from llm_eval.scorers import registered
 from llm_eval.sut import SutClient, SutIdentity
@@ -399,6 +400,71 @@ def baseline(
     typer.echo(comparison.report())
     if not comparison.gate_passed:
         raise typer.Exit(1)
+
+
+@app.command()
+def report(
+    quality: str = typer.Option("evals/results/sqlite-qa.v1.json", help="Quality run"),
+    redteam: str = typer.Option("evals/results/redteam.v2.json", help="Red-team run"),
+    out: str = typer.Option("evals/report/index.html", help="Where to write the page"),
+    kappa: float = typer.Option(0.51, help="Measured judge agreement, for the headline"),
+    kappa_n: int = typer.Option(45, help="How many human labels that figure rests on"),
+) -> None:
+    """Render the HTML report from recorded runs.
+
+    Reads results files only. The page it writes is one self-contained file with no
+    external requests, because a report that needs a CDN is a report that is blank in
+    six months.
+    """
+    quality_path, out_path = Path(quality), Path(out)
+    if not quality_path.is_file():
+        typer.echo(f"no results at {quality_path}. Run the suite first.", err=True)
+        raise typer.Exit(1)
+
+    settings = load_settings()
+    diff: str | None = None
+    try:
+        loaded = _load(settings, "sqlite-qa.v1")
+        diff = _prompt_diff_text(
+            settings,
+            loaded,
+            SutIdentity.load(settings.cassettes, "v1"),
+            SutIdentity.load(settings.cassettes, "v2"),
+            5,
+        )
+    except (ProviderError, DatasetError):
+        # A report without the comparison is still a report. Refusing to render one
+        # because a second prompt version was never recorded would make the whole page
+        # unavailable for the ordinary single-prompt case.
+        diff = None
+
+    redteam_path = Path(redteam)
+    page = render(
+        quality=Suite.load(quality_path),
+        redteam=Suite.load(redteam_path) if redteam_path.is_file() else None,
+        kappa=kappa if kappa >= 0 else None,
+        kappa_n=kappa_n,
+        comparison=diff,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(page, encoding="utf-8")
+    typer.echo(f"wrote {out_path}  ({len(page):,} bytes, self-contained)")
+
+
+def _prompt_diff_text(
+    settings: Settings, dataset: Dataset, left: SutIdentity, right: SutIdentity, samples: int
+) -> str:
+    profiles = []
+    for identity in (left, right):
+        summaries: dict[str, SampleSummary] = {}
+        generations: list[Generation] = []
+        for case, draws in _draws(settings, dataset, identity, samples):
+            summaries[case.case_id] = summarise(
+                [all(s.passed for s in score_case(case, g)) for g in draws]
+            )
+            generations.extend(draws)
+        profiles.append(RunProfile(identity.key, summaries, measure_cost(generations)))
+    return compare_runs(profiles[0], profiles[1]).report()
 
 
 @app.command()

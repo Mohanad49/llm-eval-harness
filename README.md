@@ -45,7 +45,7 @@ not been measured yet, and the honest thing to report about it is that, not a nu
 | 3 | N-sampling, per-case thresholds, variance reporting, baseline gating | Implemented |
 | 4 | Prompt versioning, baseline comparison, cost and latency deltas | Implemented |
 | 5 | Adversarial and red-team suite | Implemented |
-| 6 | HTML report, JUnit XML for TestPulse ingestion, CI gating | Planned |
+| 6 | HTML report, JUnit XML for TestPulse ingestion, CI gating | Implemented |
 
 ### Scorers
 
@@ -140,11 +140,45 @@ make sut         Run the system under test on :8099
 make eval        Run the eval suite from recorded cassettes
 make eval-live   Run the eval suite against a live model and record cassettes
 make baseline    Compare the last run against the committed baseline
+make report      Build the self-contained HTML report
 ```
 
 `make validate` makes no model calls. `make eval` makes no model calls either — it
 replays recorded generations, which is what keeps the suite usable in CI and on a
 laptop. Only `make eval-live` talks to a model.
+
+### The report
+
+```bash
+make report      # → evals/report/index.html
+```
+
+One self-contained file, no external requests, dark and light. It leads with a panel
+headed **"What this report does not claim"**, because the numbers under it include a
+judge at &kappa; 0.51, a fifth of the suite that is a coin toss, and a personal-data
+category at zero. A reviewer who knows this domain trusts a report that states its
+limits over one that is green.
+
+The signature visual is the **draw strip**: one cell per draw, so a row that is not all
+one colour is a case answering the same question differently. Failures carry a diagonal
+hatch and every strip is followed by its count in text, because green and red measure
+&Delta;E 4.1 apart under deuteranopia — measured with the palette validator, not
+assumed — and hue alone would exclude a reader who cannot use it.
+
+### Feeding TestPulse
+
+```bash
+evals/results/sqlite-qa.v1.junit.xml
+```
+
+Each eval case becomes **one JUnit testcase per draw** plus a summary case, rather than
+one case flattened to pass or fail. A JUnit case is binary and an eval case is a pass
+rate; flattening 3/5 either way throws away the finding. Emitted per draw, a flake
+detector sees exactly what it looks for — the same test id passing and failing inside a
+single run — which is what
+[TestPulse](https://github.com/Mohanad49/testpulse)'s same-commit strategy is built on.
+Verified by running TestPulse's own parser over the emitted file: 270 results, 207
+passed, 63 failed.
 
 ### Sampling and the gate
 

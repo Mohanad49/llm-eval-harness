@@ -13,7 +13,8 @@ help:
 	  'make eval        Run the eval suite from cassettes (no model calls)' \
 	  'make eval-live   Run the eval suite against a live model and record cassettes' \
 	  'make baseline    Compare the last run against the committed baseline' \
-	  'make compare     Diff prompt v1 against v2 on quality and cost'
+	  'make compare     Diff prompt v1 against v2 on quality and cost' \
+	  'make report      Build the self-contained HTML report'
 
 install:
 	@uv sync --all-extras
@@ -45,6 +46,9 @@ eval-live:
 
 baseline:
 	@uv run llm-eval baseline
+
+report:
+	@uv run llm-eval report
 
 compare:
 	@uv run llm-eval compare-prompts --dataset sqlite-qa.v1 --baseline v1 --candidate v2
