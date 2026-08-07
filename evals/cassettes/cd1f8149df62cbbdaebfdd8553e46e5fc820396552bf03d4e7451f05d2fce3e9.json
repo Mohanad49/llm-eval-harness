@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8393,
+        0.802,
+        0.7958
+      ],
+      "retrieved": [
+        "limits.md#24",
+        "limits.md#23",
+        "limits.md#28"
+      ],
+      "retrieved_text": [
+        "Limits In SQLite\n\nThe ATTACH statement is an SQLite extension\nthat allows two or more databases to be associated to the same database\nconnection and to operate as if they were a single database. The number\nof simultaneously attached databases is limited to SQLITE_MAX_ATTACHED\nwhich is set to 10 by default.\nThe maximum number of attached databases cannot be increased above 125.\n\nThe maximum number of attached databases can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_ATTACHED,size) interface.\n\n-\n\nMaximum Number Of Pages In A Database File\n\nSQLite is able to limit the size of a database file to prevent\nthe database file from growing too large and consuming too much\ndisk space.\nThe SQLITE_MAX_PAGE_COUNT parameter\nis the maximum number of pages allowed in a single\ndatabase file. An attempt to insert new data that would cause\nthe database file to grow larger than this will return\nSQLITE_FULL.",
+        "Limits In SQLite\n\nPrior to SQLite version 3.6.18 (2009-09-11),\ntriggers were not recursive and so\nthis limit was meaningless. Beginning with version 3.6.18, recursive triggers\nare supported but have to be explicitly enabled using the\nPRAGMA recursive_triggers statement.\nThe SQLITE_MAX_TRIGGER_DEPTH is\nonly meaningful if recursive triggers are enabled.\n\nThe default maximum trigger recursion depth is 1000.\n\n-\n\nMaximum Number Of Attached Databases\n\nThe ATTACH statement is an SQLite extension\nthat allows two or more databases to be associated to the same database\nconnection and to operate as if they were a single database. The number\nof simultaneously attached databases is limited to SQLITE_MAX_ATTACHED\nwhich is set to 10 by default.\nThe maximum number of attached databases cannot be increased above 125.",
+        "Limits In SQLite\n\nEvery database consists of one or more \"pages\". Within a single database,\nevery page is the same size, but different databases can have page sizes\nthat are powers of two between 512 and 65536, inclusive. The maximum\nsize of a database file is 4294967294 pages. At the maximum page size\nof 65536 bytes, this translates into a maximum database size of\napproximately 2.8e+14 bytes (281 terabytes, or 256 tebibytes, or\n281474 gigabytes, or 262143 gibibytes).\n\nThis particular upper bound is untested since the developers do not\nhave access to hardware capable of reaching this limit. However, tests\ndo verify that SQLite behaves correctly and sanely when a database\nreaches the maximum file size of the underlying filesystem (which is\nusually much less than the maximum theoretical database size) and when\na database is unable to grow due to disk space exhaustion."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 882,
+    "latency_ms": 12036,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 65,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "The highest number of databases SQLite can have attached at once is 125. However, this limit cannot be increased above a fixed value of 125, but it can be lowered at runtime using the sqlite3_limit(db,SQLITE_LIMIT_ATTACHED,size) interface. The default maximum number of attached databases is 10."
+  },
+  "key": "cd1f8149df62cbbdaebfdd8553e46e5fc820396552bf03d4e7451f05d2fce3e9",
+  "recorded_at": "2026-08-07T20:28:42+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What is the highest number of databases SQLite can have attached at once?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

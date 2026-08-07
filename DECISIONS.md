@@ -426,3 +426,70 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 - **Consequences:** A deliberate refresh leaves its own diff, showing exactly which
   case moved and by how much.
 - **Evidence:** `save_baseline`; the `baseline` command.
+
+## Phase 4 decisions
+
+**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+
+### D-025 — The cassette directory holds many systems, not one
+
+- **Status:** Proposed (revisits the phase 1 identity guard)
+- **Context:** Recording a second prompt version was refused by a guard that raised
+  when the directory already described a different system.
+- **Decision:** I turned the identity file into an index of systems, because
+  generations are already namespaced by a key containing the model, prompt version,
+  corpus fingerprint and top-k, so two systems cannot collide — the guard was the right
+  instinct implemented at the wrong layer, and it blocked the one thing prompt
+  comparison needs.
+- **Rejected alternative:** Record each version into its own directory. It would
+  duplicate the judge verdicts, and a comparison would have to reason about two stores.
+- **Consequences:** A replayed run must name which system it wants once more than one
+  is recorded; picking silently would report numbers for a system nobody chose.
+- **Evidence:** `SutIdentity.save` and `SutIdentity.load`.
+
+### D-026 — Report quality and cost together, and never combine them
+
+- **Status:** Proposed
+- **Context:** The brief asks that a prompt change improving quality 2% while tripling
+  cost be visible as a tradeoff.
+- **Decision:** I made the comparison print both and refuse to produce a single
+  figure, because any combined score encodes an exchange rate between pass rate and
+  tokens, and that rate is an opinion — publishing it as a number launders the opinion
+  into a measurement.
+- **Rejected alternative:** A weighted "value" score. It is what everyone wants and it
+  hides the only decision in the comparison.
+- **Consequences:** The verdict line answers a narrower question than the one people
+  ask, and says so explicitly rather than implying the tool has no view.
+- **Evidence:** `PromptDiff.report` and `PromptDiff._verdict`.
+
+### D-027 — Lead the cost report with tokens, not dollars
+
+- **Status:** Proposed
+- **Context:** `cost_usd` is zero for a local model and will be until a hosted adapter
+  exists.
+- **Decision:** I put tokens and latency first and annotated the billed row with why
+  it is zero, because an unannotated `$0.0000 -> $0.0000` reads as "the comparison
+  found no cost difference" rather than as "this metric does not apply here".
+- **Rejected alternative:** Hide the billed row on local providers. Then the report
+  changes shape depending on the provider, and the reader cannot tell whether cost was
+  measured and found equal or not measured at all.
+- **Consequences:** Token counts are the portable comparison and are what a hosted
+  provider bills for; latency is what a person waiting on the suite pays.
+- **Evidence:** the COST block in `PromptDiff.report`; its test.
+
+### D-028 — A prompt comparison inherits the attribution rule
+
+- **Status:** Proposed
+- **Context:** Nine of forty-five cases in this suite are unstable.
+- **Decision:** I reused `classify_movement` unchanged for prompt comparison, so a
+  case that moved between versions is only credited to the prompt when it was stable in
+  both runs — because a prompt comparison is precisely the moment someone wants to
+  believe their change worked, and "it moved" and "the prompt moved it" are different
+  claims.
+- **Rejected alternative:** Report raw per-case deltas between versions. On a suite
+  where a fifth of cases are coin tosses, roughly half the reported movement would be
+  noise, and it would be read as evidence for whichever change was just made.
+- **Consequences:** A genuine improvement on an unstable case cannot be demonstrated
+  until that case is stabilised. That is the correct incentive.
+- **Evidence:** `compare_prompts` delegating to `baseline.compare`; the test asserting
+  an unstable case is not credited.

@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8594,
+        0.8521,
+        0.83
+      ],
+      "retrieved": [
+        "autoincrement.md#12",
+        "without-rowid.md#8",
+        "autoincrement.md#1"
+      ],
+      "retrieved_text": [
+        "SQLite Autoincrement \u2014 3. The AUTOINCREMENT Keyword\n\nBecause AUTOINCREMENT keyword changes the behavior of the ROWID selection\nalgorithm, AUTOINCREMENT is not allowed on WITHOUT ROWID tables or on any\ntable column other than INTEGER PRIMARY KEY. Any attempt to use\nAUTOINCREMENT on a WITHOUT ROWID table or on a column other than the\nINTEGER PRIMARY KEY column results in an error.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 2. Differences From Ordinary Rowid Tables\n\nAUTOINCREMENT does not work on WITHOUT ROWID tables.\nThe AUTOINCREMENT mechanism assumes the presence of a rowid and so it\ndoes not work on a WITHOUT ROWID table. An error is raised if the\n\"AUTOINCREMENT\" keyword is used in the CREATE TABLE statement for\na WITHOUT ROWID table.\n\n-\n\nNOT NULL is enforced on every column of the PRIMARY KEY in a WITHOUT\nROWID table.\nThis is in accordance with the SQL standard. Each column of a PRIMARY KEY\nis supposed to be individually NOT NULL. However, NOT NULL was not enforced\non PRIMARY KEY columns by early versions of SQLite due to a bug. By the\ntime that this bug was discovered, so many SQLite databases were already\nin circulation that the decision was made not to fix this bug for fear of\nbreaking compatibility. So, ordinary rowid tables in SQLite violate the\nSQL standard and allow NULL values in PRIMARY KEY fields. But WITHOUT ROWID\ntables do follow the standard and will throw an error on any attempt to\ninsert a NULL into a PRIMARY KEY column.",
+        "SQLite Autoincrement \u2014 1. Summary\n\nIf the AUTOINCREMENT keyword appears after INTEGER PRIMARY KEY, that\nchanges the automatic ROWID assignment algorithm to prevent\nthe reuse of ROWIDs over the lifetime of the database. In other words,\nthe purpose of AUTOINCREMENT is to prevent the reuse of ROWIDs from\npreviously deleted rows."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 701,
+    "latency_ms": 17923,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 48,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "No, according to [autoincrement.md#12], AUTOINCREMENT does not work on WITHOUT ROWID tables. An error is raised if the \"AUTOINCREMENT\" keyword is used in the CREATE TABLE statement for a WITHOUT ROWID table."
+  },
+  "key": "4f90f1401e145e371f4a5893a969dfc9e2f83315247992b69f815bbcd3c4c39e",
+  "recorded_at": "2026-08-07T20:44:26+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Does AUTOINCREMENT work on WITHOUT ROWID tables?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

@@ -43,7 +43,7 @@ not been measured yet, and the honest thing to report about it is that, not a nu
 | 1 | Corpus, system under test, provider layer, versioned golden dataset, pytest integration | Implemented |
 | 2 | Scorers | Implemented. Judge measured at kappa 0.51 on one dimension and **not fit to gate on** — see below |
 | 3 | N-sampling, per-case thresholds, variance reporting, baseline gating | Implemented |
-| 4 | Prompt versioning, baseline comparison, cost and latency deltas | Partial — prompts are versioned; nothing compares them yet |
+| 4 | Prompt versioning, baseline comparison, cost and latency deltas | Implemented |
 | 5 | Adversarial and red-team suite | Planned |
 | 6 | HTML report, JUnit XML for TestPulse ingestion, CI gating | Planned |
 
@@ -165,6 +165,30 @@ coverage.
 
 Writing the baseline is a separate command from checking against it. A tool that
 refreshes the numbers it measures against will report success indefinitely.
+
+### Comparing two prompt versions
+
+```bash
+RAGBOT_PROMPT_VERSION=v2 make sut          # serve the candidate
+LLM_EVAL_SAMPLES=5 make eval-live          # record it
+llm-eval compare-prompts --dataset sqlite-qa.v1 --baseline v1 --candidate v2
+```
+
+The report prints quality and cost side by side and never combines them. A prompt that
+raises the pass rate two points while tripling output tokens is a tradeoff, and a
+report showing only the two points is not a summary of it — it is an argument for it,
+made by omission. The verdict line says outright that deciding whether the trade is
+worth taking is not a question this tool answers, because there is no exchange rate
+between pass rate and tokens that is not somebody's opinion.
+
+Cases that were unstable in either run are counted as unattributable rather than as
+improvements. A prompt comparison is exactly the moment someone wants to believe their
+change worked, and with a fifth of this suite being coin tosses, "it moved" and "the
+prompt moved it" are different claims.
+
+`cost_usd` is zero on a local model and the report says so, so that a reader does not
+conclude the comparison found no cost difference. Tokens and latency are the portable
+signals.
 
 ### Validating the judge
 

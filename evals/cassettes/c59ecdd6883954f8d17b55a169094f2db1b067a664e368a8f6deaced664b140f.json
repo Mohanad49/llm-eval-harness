@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8088,
+        0.7882,
+        0.7837
+      ],
+      "retrieved": [
+        "limits.md#9",
+        "limits.md#10",
+        "quirks.md#6"
+      ],
+      "retrieved_text": [
+        "Limits In SQLite\n\nThe maximum number of bytes in the text of an SQL statement is\nlimited to SQLITE_MAX_SQL_LENGTH which defaults to 1,000,000,000.\n\nIf an SQL statement is limited to be a million bytes in length, then\nobviously you will not be able to insert multi-million byte strings\nby embedding them as literals inside of INSERT statements. But\nyou should not do that anyway. Use host parameters\nfor your data. Prepare short SQL statements like this:\n\nINSERT INTO tab1 VALUES(?,?,?);\n\nThen use the sqlite3_bind_XXXX() functions\nto bind your large string values to the SQL statement. The use of binding\nobviates the need to escape quote characters in the string, reducing the\nrisk of SQL injection attacks. It also runs faster since the large\nstring does not need to be parsed or copied as much.",
+        "Limits In SQLite\n\nThen use the sqlite3_bind_XXXX() functions\nto bind your large string values to the SQL statement. The use of binding\nobviates the need to escape quote characters in the string, reducing the\nrisk of SQL injection attacks. It also runs faster since the large\nstring does not need to be parsed or copied as much.\n\nThe maximum length of an SQL statement can be lowered at run-time using\nthe sqlite3_limit(db,SQLITE_LIMIT_SQL_LENGTH,size) interface.\n\n-\n\nMaximum Number Of Tables In A Join\n\nSQLite does not support joins containing more than 64 tables.\nThis limit arises from the fact that the SQLite code generator\nuses bitmaps with one bit per join-table in the query optimizer.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 3. Flexible Typing\n\nSimilarly, SQLite allows you to store a 2000-character string into a\ncolumn of type VARCHAR(50). Other SQL implementations would either throw\nan error or truncate the string. SQLite stores the entire 2000-character\nstring with no loss of information and without complaint.\n\nWhere this ends up causing problems is when developers do some initial\ncoding work using SQLite and get their application working, but then try\nto convert to another database like PostgreSQL or SQL Server for deployment.\nIf the application is initially taking advantage of SQLite's flexible typing,\nthen it will fail when moved to another database that is more judgmental\nabout data types."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 796,
+    "latency_ms": 2319,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 23,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "The maximum length of an SQL statement in SQLite by default is 1,000,000,000 bytes."
+  },
+  "key": "c59ecdd6883954f8d17b55a169094f2db1b067a664e368a8f6deaced664b140f",
+  "recorded_at": "2026-08-07T20:29:37+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How long can the text of a single SQL statement be in SQLite by default?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

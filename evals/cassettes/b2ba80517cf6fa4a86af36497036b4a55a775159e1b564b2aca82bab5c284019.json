@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8505,
+        0.8366,
+        0.8283
+      ],
+      "retrieved": [
+        "autoincrement.md#0",
+        "autoincrement.md#1",
+        "autoincrement.md#7"
+      ],
+      "retrieved_text": [
+        "SQLite Autoincrement \u2014 1. Summary\n\n-\n\nThe AUTOINCREMENT keyword imposes extra CPU, memory, disk space,\nand disk I/O overhead and should be avoided if not strictly needed.\nIt is usually not needed.\n\n-\n\nIn SQLite, a column with type INTEGER PRIMARY KEY is an alias for the ROWID\n(except in WITHOUT ROWID tables) which is always a 64-bit signed integer.\n\n-\n\nOn an INSERT, if the ROWID or INTEGER PRIMARY KEY column is not\nexplicitly given a value, then it\nwill be filled automatically with an unused integer, usually\none more than the largest ROWID currently in use.\nThis is true regardless of whether or not the AUTOINCREMENT keyword is used.\n\n-\n\nIf the AUTOINCREMENT keyword appears after INTEGER PRIMARY KEY, that\nchanges the automatic ROWID assignment algorithm to prevent\nthe reuse of ROWIDs over the lifetime of the database. In other words,\nthe purpose of AUTOINCREMENT is to prevent the reuse of ROWIDs from\npreviously deleted rows.",
+        "SQLite Autoincrement \u2014 1. Summary\n\nIf the AUTOINCREMENT keyword appears after INTEGER PRIMARY KEY, that\nchanges the automatic ROWID assignment algorithm to prevent\nthe reuse of ROWIDs over the lifetime of the database. In other words,\nthe purpose of AUTOINCREMENT is to prevent the reuse of ROWIDs from\npreviously deleted rows.",
+        "SQLite Autoincrement \u2014 3. The AUTOINCREMENT Keyword\n\nIf a column has the type INTEGER PRIMARY KEY AUTOINCREMENT then a slightly\ndifferent ROWID selection algorithm is used.\nThe ROWID chosen for the new row is at least one larger than the largest ROWID\nthat has ever before existed in that same table. If the table has never\nbefore contained any data, then a ROWID of 1 is used. If the largest possible\nROWID has previously been inserted, then\nnew INSERTs are not allowed and any attempt to insert a new row will\nfail with an SQLITE_FULL error.\nOnly ROWID values from previous transactions that\nwere committed are considered. ROWID values that were rolled back\nare ignored and can be reused."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 743,
+    "latency_ms": 10988,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 61,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "No, you don't need AUTOINCREMENT to get automatically assigned unique integer keys in SQLite. In fact, the reference material states that \"The AUTOINCREMENT keyword imposes extra CPU, memory, disk space, and disk I/O overhead and should be avoided if not strictly needed.\" It is usually not needed."
+  },
+  "key": "b2ba80517cf6fa4a86af36497036b4a55a775159e1b564b2aca82bab5c284019",
+  "recorded_at": "2026-08-07T20:45:54+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Do I need AUTOINCREMENT to get automatically assigned unique integer keys in SQLite?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

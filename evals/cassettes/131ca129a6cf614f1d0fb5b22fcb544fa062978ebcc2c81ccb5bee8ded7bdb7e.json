@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8693,
+        0.8443,
+        0.8401
+      ],
+      "retrieved": [
+        "wal.md#9",
+        "wal.md#36",
+        "wal.md#22"
+      ],
+      "retrieved_text": [
+        "Write-Ahead Logging \u2014 2.1. Checkpointing\n\nBy default, SQLite does a checkpoint automatically when the WAL file\nreaches a threshold size of 1000 pages. (The\nSQLITE_DEFAULT_WAL_AUTOCHECKPOINT compile-time option can be used to\nspecify a different default.) Applications using WAL do\nnot have to do anything in order for these checkpoints to occur.\nBut if they want to, applications can adjust the automatic checkpoint\nthreshold. Or they can turn off the automatic checkpoints and run\ncheckpoints during idle moments or in a separate thread or process.",
+        "Write-Ahead Logging \u2014 6. Avoiding Excessively Large WAL Files\n\nDisabling the automatic checkpoint mechanism.\nIn its default configuration, SQLite will checkpoint the WAL file at the\nconclusion of any transaction when the WAL file is more than 1000 pages\nlong. However, compile-time and run-time options exist that can disable\nor defer this automatic checkpoint. If an application disables the\nautomatic checkpoint, then there is nothing to prevent the WAL file\nfrom growing excessively.\n\n-\n\nCheckpoint starvation.\nA checkpoint is only able to run to completion, and reset the WAL file,\nif there are no other database connections using the WAL file. If another\nconnection has a read transaction open,\nthen the checkpoint cannot reset the WAL file because\ndoing so might delete content out from under the reader.\nThe checkpoint will do as much work as it can without upsetting the\nreader, but it cannot run to completion.\nThe checkpoint will start up again where it left off after the next\nwrite transaction. This repeats until some checkpoint is able to complete.",
+        "Write-Ahead Logging \u2014 3.1. Automatic Checkpoint\n\nBy default, SQLite will automatically checkpoint whenever a COMMIT\noccurs that causes the WAL file to be 1000 pages or more in size, or when the\nlast database connection on a database file closes. The default\nconfiguration is intended to work well for most applications.\nBut programs that want more control can force a checkpoint\nusing the wal_checkpoint pragma or by calling the\nsqlite3_wal_checkpoint() C interface. The automatic checkpoint\nthreshold can be changed or automatic checkpointing can be completely\ndisabled using the wal_autocheckpoint pragma or by calling the\nsqlite3_wal_autocheckpoint() C interface. A program can also\nuse sqlite3_wal_hook() to register a callback to be invoked whenever\nany transaction commits to the WAL. This callback can then invoke\nsqlite3_wal_checkpoint() or sqlite3_wal_checkpoint_v2() based on whatever\ncriteria it thinks is appropriate. (The automatic checkpoint mechanism\nis implemented as a simple wrapper around sqlite3_wal_hook().)"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 864,
+    "latency_ms": 4163,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 20,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "SQLite checkpoints automatically when the WAL file reaches a threshold size of 1000 pages by default."
+  },
+  "key": "131ca129a6cf614f1d0fb5b22fcb544fa062978ebcc2c81ccb5bee8ded7bdb7e",
+  "recorded_at": "2026-08-07T20:38:37+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "At what WAL file size does SQLite checkpoint automatically by default?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

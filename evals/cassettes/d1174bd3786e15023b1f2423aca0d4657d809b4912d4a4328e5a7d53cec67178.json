@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8462,
+        0.8459,
+        0.8371
+      ],
+      "retrieved": [
+        "without-rowid.md#13",
+        "without-rowid.md#7",
+        "without-rowid.md#19"
+      ],
+      "retrieved_text": [
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 3. Benefits Of WITHOUT ROWID Tables\n\nA WITHOUT ROWID table is an optimization that can reduce storage and\nprocessing requirements.\n\nIn an ordinary SQLite table, the PRIMARY KEY is really just a\nUNIQUE index. The key used to look up records on disk\nis the rowid.\nThe special \"INTEGER PRIMARY KEY\" column type in ordinary SQLite tables\ncauses the column to be an alias for the rowid, and so an INTEGER PRIMARY\nKEY is a true PRIMARY KEY. But any other kind of PRIMARY KEYs, including\n\"INT PRIMARY KEY\" are just unique indexes in an ordinary rowid table.\n\nConsider a table (shown below) intended to store a\nvocabulary of words together with a count of the number of occurrences of\neach word in some text corpus:",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 2. Differences From Ordinary Rowid Tables\n\nEvery WITHOUT ROWID table must have a PRIMARY KEY.\nAn attempt to create a WITHOUT ROWID table without a PRIMARY KEY results\nin an error.\n\n-\n\nThe special behaviors associated with \"INTEGER PRIMARY KEY\" do not\napply on WITHOUT ROWID tables.\nIn an ordinary table, \"INTEGER PRIMARY KEY\" means that the column is an\nalias for the rowid. But since there is no rowid in a WITHOUT ROWID\ntable, that special meaning no longer applies. An \"INTEGER PRIMARY KEY\"\ncolumn in a WITHOUT ROWID table works\nlike an \"INT PRIMARY KEY\" column in an ordinary table: It is a PRIMARY KEY\nthat has integer affinity.\n\n-\n\nAUTOINCREMENT does not work on WITHOUT ROWID tables.\nThe AUTOINCREMENT mechanism assumes the presence of a rowid and so it\ndoes not work on a WITHOUT ROWID table. An error is raised if the\n\"AUTOINCREMENT\" keyword is used in the CREATE TABLE statement for\na WITHOUT ROWID table.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 4. When To Use WITHOUT ROWID\n\nThe WITHOUT ROWID optimization is likely to be helpful for tables\nthat have non-integer or composite (multi-column) PRIMARY KEYs and that do\nnot store large strings or BLOBs.\n\nWITHOUT ROWID tables will work correctly (that is to say, they\nprovide the correct answer) for tables with a single INTEGER PRIMARY KEY.\nHowever, ordinary rowid tables will run faster in that case.\nHence, it is good design\nto avoid creating WITHOUT ROWID tables with single-column PRIMARY KEYs\nof type INTEGER.\n\nWITHOUT ROWID tables work best when individual rows are not too large.\nA good rule-of-thumb is that the average size of a single row in a\nWITHOUT ROWID table should be less than about 1/20th the size of\na database page. That means that rows should not contain more than about\n50 bytes each for a 1KiB page size or about 200 bytes each for 4KiB\npage size. WITHOUT ROWID tables will work (in the sense that\nthey get the correct answer) for arbitrarily large rows - up to 2GB in size -\nbut traditional rowid tables tend to work faster for large row sizes.\nThis is because rowid tables are implemented as B*-Trees where\nall content is stored in the leaves of the tree, whereas WITHOUT ROWID\ntables are implemented using ordinary B-Trees with content stored on both\nleaves and intermediate nodes. Storing content in\nintermediate nodes causes each intermediate node entry to take up more\nspace on the page and thus reduces the fan-out, increasing the search cost."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 1064,
+    "latency_ms": 20443,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 19,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "An attempt to create a WITHOUT ROWID table without a PRIMARY KEY results in an error."
+  },
+  "key": "d1174bd3786e15023b1f2423aca0d4657d809b4912d4a4328e5a7d53cec67178",
+  "recorded_at": "2026-08-07T20:46:47+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "What happens if you create a WITHOUT ROWID table with no PRIMARY KEY?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

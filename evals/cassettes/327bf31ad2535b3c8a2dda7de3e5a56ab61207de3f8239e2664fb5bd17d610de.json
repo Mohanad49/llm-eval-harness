@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8295,
+        0.8282,
+        0.805
+      ],
+      "retrieved": [
+        "quirks.md#13",
+        "quirks.md#14",
+        "foreign-keys.md#5"
+      ],
+      "retrieved_text": [
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 4. Foreign Key Enforcement Is Off By Default\n\nSQLite has parsed foreign key constraints for time out of mind,\nbut added the ability to actually enforce those constraints much later,\nwith version 3.6.19 (2009-10-14). By the time foreign key constraint\nenforcement was added, there were already countless millions of databases\nin circulation that contained foreign key constraints, some of which\nwere not correct. To avoid breaking those legacy databases, foreign key\nconstraint enforcement is turned off by default in SQLite.\n\nApplications can activate foreign key enforcement at run-time using\nthe PRAGMA foreign_keys statement. Or, foreign key enforcement can\nbe activated at compile-time using the\n-DSQLITE_DEFAULT_FOREIGN_KEYS=1 compile-time option.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 4. Foreign Key Enforcement Is Off By Default\n\nApplications can activate foreign key enforcement at run-time using\nthe PRAGMA foreign_keys statement. Or, foreign key enforcement can\nbe activated at compile-time using the\n-DSQLITE_DEFAULT_FOREIGN_KEYS=1 compile-time option.",
+        "SQLite Foreign Key Support \u2014 1. Introduction to Foreign Key Constraints\n\nOne solution is to add an SQL foreign key constraint to the database\nschema to enforce the relationship between the artist and\ntrack table. To do so, a foreign key definition may be added\nby modifying the declaration of the track table to the following:\n\nCREATE TABLE track(\ntrackid INTEGER,\ntrackname TEXT,\ntrackartist INTEGER,\nFOREIGN KEY(trackartist) REFERENCES artist(artistid)\n);\n\nThis way, the constraint is enforced by SQLite. Attempting to insert\na row into the track table that does not correspond to any\nrow in the artist table will fail, as will attempting to\ndelete a row from the artist table when there exist dependent\nrows in the track table. There is one exception: if the foreign\nkey column for an entry in the track table is NULL, then no corresponding\nentry in the artist table is required. Expressed in SQL, this\nmeans that for every row in the track table, the following\nexpression evaluates to true:"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 765,
+    "latency_ms": 12246,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 65,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "According to [foreign-keys.md#5] and [quirks.md#14], foreign key enforcement can be activated at run-time using the `PRAGMA foreign_keys` statement. Alternatively, foreign key enforcement can be activated at compile-time using the `-DSQLITE_DEFAULT_FOREIGN_KEYS=1` compile-time option."
+  },
+  "key": "327bf31ad2535b3c8a2dda7de3e5a56ab61207de3f8239e2664fb5bd17d610de",
+  "recorded_at": "2026-08-07T20:42:54+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How do you turn on foreign key enforcement in SQLite?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

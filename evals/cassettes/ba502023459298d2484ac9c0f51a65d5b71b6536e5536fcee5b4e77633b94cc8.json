@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8502,
+        0.8359,
+        0.8259
+      ],
+      "retrieved": [
+        "datatypes.md#3",
+        "datatypes.md#4",
+        "datatypes.md#5"
+      ],
+      "retrieved_text": [
+        "Datatypes In SQLite \u2014 2. Storage Classes and Datatypes\n\nEach value stored in an SQLite database (or manipulated by the\ndatabase engine) has one of the following storage classes:\n\n-\n\nNULL.\nThe value is a NULL value.\n\n-\n\nINTEGER. The value is a signed integer, stored in 0, 1,\n2, 3, 4, 6, or 8 bytes depending on the magnitude of the value.\n\n-\n\nREAL. The value is a floating point value, stored as\nan 8-byte IEEE floating point number.\n\n-\n\nTEXT. The value is a text string, stored using the\ndatabase encoding (UTF-8, UTF-16BE or UTF-16LE).\n\n-\n\nBLOB. The value is a blob of data, stored exactly as\nit was input.\n\nA storage class is more general than a datatype.\nThe INTEGER storage class, for example, includes 7 different integer\ndatatypes of different lengths.\nThis makes a difference on disk.\nBut as soon as INTEGER values are read off of disk and into memory for\nprocessing, they are converted to the most general datatype\n(8-byte signed integer).\nAnd so for the most part, \"storage class\" is indistinguishable from\n\"datatype\" and the two terms can be used interchangeably.",
+        "Datatypes In SQLite \u2014 2. Storage Classes and Datatypes\n\nA storage class is more general than a datatype.\nThe INTEGER storage class, for example, includes 7 different integer\ndatatypes of different lengths.\nThis makes a difference on disk.\nBut as soon as INTEGER values are read off of disk and into memory for\nprocessing, they are converted to the most general datatype\n(8-byte signed integer).\nAnd so for the most part, \"storage class\" is indistinguishable from\n\"datatype\" and the two terms can be used interchangeably.\n\nAny column in an SQLite version 3 database,\nexcept an INTEGER PRIMARY KEY column, may be used to store a value\nof any storage class.\n\nAll values in SQL statements, whether they are literals embedded in SQL\nstatement text or parameters bound to\nprecompiled SQL statements\nhave an implicit storage class.\nUnder circumstances described below, the\ndatabase engine may convert values between numeric storage classes\n(INTEGER and REAL) and TEXT during query execution.",
+        "Datatypes In SQLite \u2014 2. Storage Classes and Datatypes\n\nAll values in SQL statements, whether they are literals embedded in SQL\nstatement text or parameters bound to\nprecompiled SQL statements\nhave an implicit storage class.\nUnder circumstances described below, the\ndatabase engine may convert values between numeric storage classes\n(INTEGER and REAL) and TEXT during query execution."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 856,
+    "latency_ms": 3435,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 35,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "SQLite uses the following storage classes:\n\n* NULL\n* INTEGER (with 7 different integer datatypes of different lengths)\n* REAL\n* TEXT\n* BLOB."
+  },
+  "key": "ba502023459298d2484ac9c0f51a65d5b71b6536e5536fcee5b4e77633b94cc8",
+  "recorded_at": "2026-08-07T20:29:55+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Which storage classes does SQLite use for values?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

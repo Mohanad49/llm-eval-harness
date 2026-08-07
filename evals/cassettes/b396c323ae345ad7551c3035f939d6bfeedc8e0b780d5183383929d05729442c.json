@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8325,
+        0.8215,
+        0.8076
+      ],
+      "retrieved": [
+        "datatypes.md#17",
+        "quirks.md#4",
+        "datatypes.md#9"
+      ],
+      "retrieved_text": [
+        "Datatypes In SQLite \u2014 3.1. Determination Of Column Affinity\n\nFor tables not declared as STRICT,\nthe affinity of a column is determined by the declared type\nof the column, according to the following rules in the order shown:\n\n-\n\nIf the declared type contains the string \"INT\" then it\nis assigned INTEGER affinity.\n\n-\n\nIf the declared type of the column contains any of the strings\n\"CHAR\", \"CLOB\", or \"TEXT\" then that\ncolumn has TEXT affinity. Notice that the type VARCHAR contains the\nstring \"CHAR\" and is thus assigned TEXT affinity.\n\n-\n\nIf the declared type for a column\ncontains the string \"BLOB\" or if\nno type is specified then the column has affinity BLOB.\n\n-\n\nIf the declared type for a column\ncontains any of the strings \"REAL\", \"FLOA\",\nor \"DOUB\" then the column has REAL affinity.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 3. Flexible Typing\n\nSQLite is flexible with regard to datatypes. Datatypes are advisory\nrather than mandatory.\n\nSome commentators say that SQLite is \"weakly typed\" and that other\nSQL databases are \"strongly typed\". We consider these terms to be\ninaccurate and even pejorative. We prefer to say that SQLite is\n\"flexibly typed\" and that other SQL database engines are\n\"rigidly typed\".\n\nSee the Datatypes in SQLite document for a detailed\ndiscussion of the type system in SQLite.\n\nThe key point is that SQLite is very forgiving of the type of data that\nyou put into the database. For example, if a column has a datatype of\n\"INTEGER\" and the application inserts a text string into that column,\nSQLite will first try to convert the text string into an integer, just like\nevery other SQL database engine. Thus, if one inserts '1234' into\nan INTEGER column, that value is converted into an integer 1234 and stored.\nBut, if you insert a non-numeric string like 'wxyz' into an INTEGER\ncolumn, unlike other SQL databases, SQLite does not throw an error. Instead,\nSQLite stores the actual string value in the column.",
+        "Datatypes In SQLite \u2014 3. Type Affinity\n\nSQL database engines that use rigid typing will usually try to\nautomatically convert values to the appropriate datatype. Consider this:\n\nCREATE TABLE t1(a INT, b VARCHAR(10));\nINSERT INTO t1(a,b) VALUES('123',456);\n\nRigidly-typed database will convert the string '123' into an\ninteger 123 and the integer 456 into a string '456' prior to\ndoing the insert.\n\nIn order to maximize compatibility between SQLite and other database\nengines, and so that the example above will work on SQLite as it does\non other SQL database engines,\nSQLite supports the concept of \"type affinity\" on columns.\nThe type affinity of a column is the recommended type for data stored\nin that column. The important idea here is that the type is recommended, not\nrequired. Any column can still store any type of data.\nIt is just that some columns, given the choice, will prefer to use\none storage class over another. The preferred storage class for\na column is called its \"affinity\"."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 991,
+    "latency_ms": 5777,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 23,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 3,
+    "text": "No, in SQLite, the declared type of a column is not enforced; it is advisory rather than mandatory."
+  },
+  "key": "b396c323ae345ad7551c3035f939d6bfeedc8e0b780d5183383929d05729442c",
+  "recorded_at": "2026-08-07T20:31:33+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Is a column's declared type enforced in SQLite?",
+    "sample_index": 3,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

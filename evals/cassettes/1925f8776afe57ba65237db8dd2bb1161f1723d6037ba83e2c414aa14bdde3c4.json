@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8666,
+        0.8282,
+        0.8104
+      ],
+      "retrieved": [
+        "quirks.md#5",
+        "datatypes.md#12",
+        "quirks.md#6"
+      ],
+      "retrieved_text": [
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 3. Flexible Typing\n\nThe key point is that SQLite is very forgiving of the type of data that\nyou put into the database. For example, if a column has a datatype of\n\"INTEGER\" and the application inserts a text string into that column,\nSQLite will first try to convert the text string into an integer, just like\nevery other SQL database engine. Thus, if one inserts '1234' into\nan INTEGER column, that value is converted into an integer 1234 and stored.\nBut, if you insert a non-numeric string like 'wxyz' into an INTEGER\ncolumn, unlike other SQL databases, SQLite does not throw an error. Instead,\nSQLite stores the actual string value in the column.\n\nSimilarly, SQLite allows you to store a 2000-character string into a\ncolumn of type VARCHAR(50). Other SQL implementations would either throw\nan error or truncate the string. SQLite stores the entire 2000-character\nstring with no loss of information and without complaint.",
+        "Datatypes In SQLite \u2014 3. Type Affinity\n\nA column with NUMERIC affinity may contain values using all five\nstorage classes. When text data is inserted into a NUMERIC column, the\nstorage class of the text is converted to INTEGER or REAL (in order of\npreference) if the text is a well-formed integer or real literal, respectively.\nIf the TEXT value is a well-formed integer literal that is too large\nto fit in a 64-bit signed integer, it is converted to REAL.\nFor conversions between TEXT and REAL storage classes, about\n15.95 significant decimal digits of the number are preserved.\n(The conversion accuracy is limited by the use of IEEE 754 binary64\nor \"double\" encoding for floating-point values.)\nIf the TEXT value is not a well-formed integer or real literal,\nthen the value is stored as TEXT.\nFor the purposes of this paragraph, hexadecimal integer\nliterals are not considered well-formed and are stored as TEXT.\n(This is done for historical compatibility with versions of SQLite\nprior to version 3.8.6 2014-08-15 where hexadecimal integer\nliterals were first introduced into SQLite.)\nIf a floating point value that can be represented exactly as an integer\nis inserted into a column with NUMERIC affinity, the value is\nconverted into an integer.\nNo attempt is made to convert NULL or BLOB values.\n\nA string might look like a floating-point literal with\na decimal point and/or exponent notation but as long as\nthe value can be expressed as an integer, the NUMERIC affinity will convert\nit into an integer. Hence, the string '3.0e+5' is stored in a\ncolumn with NUMERIC affinity as the integer 300000, not as the floating\npoint value 300000.0.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 3. Flexible Typing\n\nSimilarly, SQLite allows you to store a 2000-character string into a\ncolumn of type VARCHAR(50). Other SQL implementations would either throw\nan error or truncate the string. SQLite stores the entire 2000-character\nstring with no loss of information and without complaint.\n\nWhere this ends up causing problems is when developers do some initial\ncoding work using SQLite and get their application working, but then try\nto convert to another database like PostgreSQL or SQL Server for deployment.\nIf the application is initially taking advantage of SQLite's flexible typing,\nthen it will fail when moved to another database that is more judgmental\nabout data types."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 1053,
+    "latency_ms": 8215,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 61,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 4,
+    "text": "Yes, according to [quirks.md#5], if you insert a text string into an INTEGER column, SQLite will first try to convert the text string into an integer. However, it does not throw an error if the conversion fails; instead, it stores the actual string value in the column."
+  },
+  "key": "1925f8776afe57ba65237db8dd2bb1161f1723d6037ba83e2c414aa14bdde3c4",
+  "recorded_at": "2026-08-07T20:30:41+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Can a column declared as INTEGER store a text value in SQLite?",
+    "sample_index": 4,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

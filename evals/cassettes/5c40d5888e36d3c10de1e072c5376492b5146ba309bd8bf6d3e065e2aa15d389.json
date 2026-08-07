@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8939,
+        0.8716,
+        0.8645
+      ],
+      "retrieved": [
+        "datatypes.md#17",
+        "datatypes.md#18",
+        "datatypes.md#9"
+      ],
+      "retrieved_text": [
+        "Datatypes In SQLite \u2014 3.1. Determination Of Column Affinity\n\nFor tables not declared as STRICT,\nthe affinity of a column is determined by the declared type\nof the column, according to the following rules in the order shown:\n\n-\n\nIf the declared type contains the string \"INT\" then it\nis assigned INTEGER affinity.\n\n-\n\nIf the declared type of the column contains any of the strings\n\"CHAR\", \"CLOB\", or \"TEXT\" then that\ncolumn has TEXT affinity. Notice that the type VARCHAR contains the\nstring \"CHAR\" and is thus assigned TEXT affinity.\n\n-\n\nIf the declared type for a column\ncontains the string \"BLOB\" or if\nno type is specified then the column has affinity BLOB.\n\n-\n\nIf the declared type for a column\ncontains any of the strings \"REAL\", \"FLOA\",\nor \"DOUB\" then the column has REAL affinity.",
+        "Datatypes In SQLite \u2014 3.1. Determination Of Column Affinity\n\nIf the declared type for a column\ncontains any of the strings \"REAL\", \"FLOA\",\nor \"DOUB\" then the column has REAL affinity.\n\n-\n\nOtherwise, the affinity is NUMERIC.\n\nNote that the order of the rules for determining column affinity\nis important. A column whose declared type is \"CHARINT\" will match\nboth rules 1 and 2 but the first rule takes precedence and so the\ncolumn affinity will be INTEGER.",
+        "Datatypes In SQLite \u2014 3. Type Affinity\n\nSQL database engines that use rigid typing will usually try to\nautomatically convert values to the appropriate datatype. Consider this:\n\nCREATE TABLE t1(a INT, b VARCHAR(10));\nINSERT INTO t1(a,b) VALUES('123',456);\n\nRigidly-typed database will convert the string '123' into an\ninteger 123 and the integer 456 into a string '456' prior to\ndoing the insert.\n\nIn order to maximize compatibility between SQLite and other database\nengines, and so that the example above will work on SQLite as it does\non other SQL database engines,\nSQLite supports the concept of \"type affinity\" on columns.\nThe type affinity of a column is the recommended type for data stored\nin that column. The important idea here is that the type is recommended, not\nrequired. Any column can still store any type of data.\nIt is just that some columns, given the choice, will prefer to use\none storage class over another. The preferred storage class for\na column is called its \"affinity\"."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 840,
+    "latency_ms": 32182,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 137,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 0,
+    "text": "SQLite decides a column's type affinity by applying the following rules in order:\n\n1. If the declared type contains the string \"INT\", then it has INTEGER affinity.\n2. If the declared type contains any of the strings \"CHAR\", \"CLOB\", or \"TEXT\", then it has TEXT affinity.\n3. If the declared type for a column contains the string \"BLOB\" or if no type is specified, then it has BLOB affinity.\n4. If the declared type for a column contains any of the strings \"REAL\", \"FLOAT\", or \"DOUBLE\", then it has REAL affinity.\n\nIf none of these conditions are met, then the affinity is NUMERIC."
+  },
+  "key": "5c40d5888e36d3c10de1e072c5376492b5146ba309bd8bf6d3e065e2aa15d389",
+  "recorded_at": "2026-08-07T20:32:12+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How does SQLite decide a column's type affinity from its declared type?",
+    "sample_index": 0,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

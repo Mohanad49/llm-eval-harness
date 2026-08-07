@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.8998,
+        0.8916,
+        0.8365
+      ],
+      "retrieved": [
+        "quirks.md#15",
+        "quirks.md#16",
+        "without-rowid.md#9"
+      ],
+      "retrieved_text": [
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 5. PRIMARY KEYs Can Sometimes Contain NULLs\n\nA PRIMARY KEY in an SQLite table is usually just\na UNIQUE constraint. Due to an historical oversight,\nthe column values of a PRIMARY KEY are allowed to be NULL.\nThis is a bug, but by the time the problem was discovered there\nwhere so many databases in circulation that depended on the bug that\nthe decision was made to support the buggy behavior moving forward.\nYou can work around this problem by adding a NOT NULL constraint on\neach column of the PRIMARY KEY.\n\nExceptions:\n\n-\n\nThe value of an INTEGER PRIMARY KEY column must always be a\nnon-NULL integer because the INTEGER PRIMARY KEY is an alias for\nthe ROWID. If you try to insert a NULL into an INTEGER PRIMARY\nKEY column, SQLite automatically converts the NULL into a unique integer.",
+        "Quirks, Caveats, and Gotchas In SQLite \u2014 5. PRIMARY KEYs Can Sometimes Contain NULLs\n\nThe value of an INTEGER PRIMARY KEY column must always be a\nnon-NULL integer because the INTEGER PRIMARY KEY is an alias for\nthe ROWID. If you try to insert a NULL into an INTEGER PRIMARY\nKEY column, SQLite automatically converts the NULL into a unique integer.\n\n-\n\nThe WITHOUT ROWID and STRICT features was added after this bug was\ndiscovered, and so WITHOUT ROWID and STRICT tables work correctly:\nThey disallow NULLs in the PRIMARY KEY.",
+        "Clustered Indexes and the WITHOUT ROWID Optimization \u2014 2. Differences From Ordinary Rowid Tables\n\nNOT NULL is enforced on every column of the PRIMARY KEY in a WITHOUT\nROWID table.\nThis is in accordance with the SQL standard. Each column of a PRIMARY KEY\nis supposed to be individually NOT NULL. However, NOT NULL was not enforced\non PRIMARY KEY columns by early versions of SQLite due to a bug. By the\ntime that this bug was discovered, so many SQLite databases were already\nin circulation that the decision was made not to fix this bug for fear of\nbreaking compatibility. So, ordinary rowid tables in SQLite violate the\nSQL standard and allow NULL values in PRIMARY KEY fields. But WITHOUT ROWID\ntables do follow the standard and will throw an error on any attempt to\ninsert a NULL into a PRIMARY KEY column.\n\n-"
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 792,
+    "latency_ms": 9952,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 53,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "A PRIMARY KEY column can sometimes contain NULL, due to an historical oversight. However, adding a NOT NULL constraint on each column of the PRIMARY KEY can work around this issue. The value of an INTEGER PRIMARY KEY column must always be a non-NULL integer."
+  },
+  "key": "3e1c4572f41e33aad800ab875e0f4dff6ccaad69430d84e251a4fc27e2dbc115",
+  "recorded_at": "2026-08-07T20:50:32+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "Can a PRIMARY KEY column contain NULL in SQLite?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}

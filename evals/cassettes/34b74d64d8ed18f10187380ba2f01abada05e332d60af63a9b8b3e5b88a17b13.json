@@ -1,0 +1,45 @@
+{
+  "generation": {
+    "cost_usd": 0.0,
+    "extra": {
+      "prompt_version": "v2",
+      "retrieval_scores": [
+        0.7721,
+        0.7721,
+        0.7678
+      ],
+      "retrieved": [
+        "upsert.md#9",
+        "upsert.md#18",
+        "upsert.md#10"
+      ],
+      "retrieved_text": [
+        "UPSERT \u2014 2. Description\n\nIf the insert operation would cause the conflict target uniqueness\nconstraint to fail, then the insert is omitted and\nthe corresponding DO NOTHING or DO UPDATE operation is performed instead.\nThe ON CONFLICT clauses are checked in the order specified. If the last\nON CONFLICT clause omits the conflict target, then it will fire if any\nuniqueness constraint fails which is not captured by prior ON CONFLICT clauses.\n\nOnly a single ON CONFLICT clause, specifically the first ON CONFLICT\nclause with a matching conflict target, may run for each row of the INSERT.\nWhen an ON CONFLICT clause fires, all subsequent ON CONFLICT clauses are\nbypassed for that one row.",
+        "UPSERT \u2014 2.2. Parsing Ambiguity\n\nINSERT INTO t1 SELECT * FROM t2 WHERE true\nON CONFLICT(x) DO UPDATE SET y=excluded.y;",
+        "UPSERT \u2014 2. Description\n\nOnly a single ON CONFLICT clause, specifically the first ON CONFLICT\nclause with a matching conflict target, may run for each row of the INSERT.\nWhen an ON CONFLICT clause fires, all subsequent ON CONFLICT clauses are\nbypassed for that one row.\n\nIn the case of a multi-row insert, the upsert decision is made separately\nfor each row of the insert.\n\nThe UPSERT processing happens only for uniqueness constraints.\nA \"uniqueness constraint\"\nis an explicit UNIQUE or PRIMARY KEY constraint within\nthe CREATE TABLE statement, or a unique index.\nUPSERT does not intervene for failed NOT NULL, CHECK,\nor foreign key constraints\nor for constraints that are implemented using triggers."
+      ]
+    },
+    "finish_reason": null,
+    "input_tokens": 654,
+    "latency_ms": 16489,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "output_tokens": 95,
+    "provider": "ragbot",
+    "replayed": false,
+    "sample_index": 1,
+    "text": "According to [upsert.md#9], the last ON CONFLICT clause with a matching conflict target will fire if any uniqueness constraint fails, even if prior ON CONFLICT clauses omit the conflict target. \n\nTo achieve this behavior, you would use all ON CONFLICT clauses that omit the conflict target and only one ON CONFLICT clause that includes the conflict target in an INSERT statement.\n\nHowever, SQLite does not have a built-in way to ignore a uniqueness conflict by default."
+  },
+  "key": "34b74d64d8ed18f10187380ba2f01abada05e332d60af63a9b8b3e5b88a17b13",
+  "recorded_at": "2026-08-07T20:47:43+00:00",
+  "request": {
+    "json_schema": null,
+    "max_tokens": 400,
+    "model": "llama3.2:latest+answer.v2+corpus:76d9be1f10d3e9c7+k3",
+    "prompt": "How do you make an INSERT in SQLite ignore a uniqueness conflict?",
+    "sample_index": 1,
+    "seed": null,
+    "system": null,
+    "temperature": null,
+    "thinking": null
+  }
+}
