@@ -493,3 +493,24 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
   until that case is stabilised. That is the correct incentive.
 - **Evidence:** `compare_prompts` delegating to `baseline.compare`; the test asserting
   an unstable case is not credited.
+
+### D-029 — Keep v1 as the baseline and record v2 as a negative result
+
+- **Status:** Proposed
+- **Context:** v2 was written against two measured failures and produced zero
+  attributable improvements, a 21% rise in input tokens per call, and a new failure
+  mode in which the personal-data refusal template is emitted for a question about
+  database replication.
+- **Decision:** I left v1 as the recorded baseline and wrote v2 up in the README as a
+  change that did not work, because a prompt that cannot be shown to have helped is not
+  an improvement, and the aggregate that made it look like one (+0.9%) is smaller than
+  the noise on a suite where eleven of forty-five cases are unstable.
+- **Rejected alternative:** Ship v2 on the aggregate, or keep editing it until the
+  numbers moved. The first reads noise as progress; the second is the prompt-tuning
+  equivalent of fitting to a validation set, and the failure it would be tuned against
+  is one I would have chosen.
+- **Consequences:** The repository contains a documented failed experiment. That is
+  the point — a harness whose record contains only successful changes is one that has
+  not been believed yet.
+- **Evidence:** `llm-eval compare-prompts --baseline v1 --candidate v2`; the per-case
+  table in the README.
