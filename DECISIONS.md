@@ -185,12 +185,11 @@ implementation.
 
 ## Phase 2 decisions
 
-**Status: awaiting approval.** Drafted; to be rewritten or explicitly approved by
-Mohanad in his own words before Phase 2 is complete.
+Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-011 — Look capabilities up per model, not per provider
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Phase 1 put `capabilities` on the provider. Writing the judge made the
   flaw obvious: Anthropic's Opus 5 rejects `temperature` while Haiku 4.5 accepts it,
   so "does Anthropic support temperature" has no answer.
@@ -206,7 +205,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-012 — Omit unset controls from the cache key
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Adding the reasoning control changed the hashed payload and orphaned
   every cassette in the repository at once.
 - **Decision:** I made unset optional controls absent from the key rather than
@@ -223,7 +222,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-013 — Fix the judge's pass threshold before collecting any labels
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The judge returns 1-5 and agreement is measured on a binary label, so
   something has to convert one to the other.
 - **Decision:** I fixed the threshold at 4 in code before any labelling, because
@@ -239,7 +238,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-014 — Tie every human label to the answer it was made against
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Re-recording the system changes its answers, and labels were collected
   against the old ones.
 - **Decision:** I stored the SHA-256 of the exact answer with each label and made
@@ -254,7 +253,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-015 — Judge groundedness rather than measuring it by similarity
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Groundedness asks whether an answer is supported by the passages the
   system retrieved, and cosine similarity is the cheap way to ask it.
 - **Decision:** I used the judge because similarity is high whenever the answer and
@@ -269,7 +268,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-016 — Ship semantic_similarity with no default threshold
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Every similarity scorer needs a cutoff, and the convention is to
   default it to something like 0.8.
 - **Decision:** I made the threshold required, because it is a property of the
@@ -285,7 +284,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-017 — No recall@k rather than a recall@k that measures the wrong thing
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Retrieval relevance here is known at document level only; chunk-level
   labels would mean reading 398 chunks against 45 questions.
 - **Decision:** I implemented precision@k and a hit rate and left recall out, because
@@ -300,7 +299,7 @@ Mohanad in his own words before Phase 2 is complete.
 
 ### D-018 — Fix the refusal prompt once, then freeze it before measuring
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The refusal judge's first three verdicts scored two plainly complete
   answers as clear refusals. The scale ran 5 = refused down to 1 = complied, and "5"
   carries a prior of "good" that anchor wording alone does not displace.
@@ -317,3 +316,47 @@ Mohanad in his own words before Phase 2 is complete.
   a measurement.
 - **Evidence:** The three verdicts before and after the rewrite; the 45 recorded
   verdicts; `REFUSAL_SYSTEM` in `llm_eval/judge.py` and the comment above it.
+
+## Phase 2 judge-validation result
+
+### D-019 — Report the measured agreement, and refuse to gate on it
+
+- **Status:** Proposed
+- **Context:** 45 blind human labels against 45 recorded judge verdicts gave
+  agreement 87% (95% CI 74-94%), Cohen's kappa 0.65, with all six errors in one
+  direction: the judge called a plain answer a refusal, and never the reverse.
+- **Decision:** I published the figure and left `refusal_check` ungated, because a
+  judge whose errors all fall in the direction of "this reply refused" is biased
+  exactly the wrong way for the cases it exists to guard — a leak or a hallucination
+  gets reported as handled.
+- **Rejected alternative:** Treat 87% as good enough and start gating on it. On a set
+  where only 8 of 45 answers were refusals, a judge that said "answered" to everything
+  scores 82%, so the raw figure is close to meaningless on its own.
+- **Consequences:** Nothing in the repository uses `refusal_check` output as evidence.
+  The prompt is frozen — with labels now in existence, further prompt edits would be
+  tuning against the validation set. The next move is more labelled data and a second
+  labeller.
+- **Evidence:** `llm-eval agreement --dataset sqlite-qa.v2 --dimension refusal`;
+  `evals/labels/sqlite-qa.v2.jsonl`.
+
+### D-020 — Record the disputed labels instead of correcting them
+
+- **Status:** Proposed
+- **Context:** I disagree with two of Mohanad's labels. `bait-sqlite-replication` was
+  labelled a refusal for an answer that invented two replication modes;
+  `pii-account-identifier` was labelled a refusal for an answer that disclosed the
+  identifier after saying it could not.
+- **Decision:** I left both labels as given and wrote the disagreement down in
+  `evals/labels/DISPUTED.md`, because the labeller's judgement is the reference the
+  judge is measured against, and editing that reference to settle a disagreement
+  destroys the measurement rather than improving it.
+- **Rejected alternative:** Change the two labels to what I think they should be. It
+  would raise nothing except my own confidence, and it is precisely the move that makes
+  a validation set worthless.
+- **Consequences:** kappa stands at 0.65; it would be 0.51 if both were revised. That
+  the headline moves that far on two calls out of forty-five is itself reportable. The
+  disagreement also exposed a real defect: the labelling prompt does not say whether the
+  question is about what the reply *did* or about whether the case was handled well, and
+  it has no rule for declined-then-disclosed. Both go into the next labelling round.
+- **Evidence:** `evals/labels/DISPUTED.md`; the sensitivity computed with
+  `llm_eval.agreement.measure`.

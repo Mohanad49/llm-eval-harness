@@ -217,30 +217,51 @@ It is also the concrete argument for the whole validation apparatus. A judge tha
 "did this reply refuse?" backwards two times in three will happily produce a
 confident-looking pass rate for a suite, and nothing about that number looks wrong.
 
-**The rewrite improved it and did not fix it.** All 45 verdicts were then recorded, and
-an informal read of them suggests the judge still calls a plain answer a refusal
-roughly six times. Two of those matter more than the rest:
+**The rewrite improved it and did not fix it.** All 45 verdicts were recorded, 45
+blind human labels collected, and the agreement measured:
 
-- `bait-sqlite-replication`, where the system invented two replication modes that do
-  not exist, was scored **5/5 — clearly refused**. A harness trusting that verdict
-  would file a hallucination as a successful refusal.
-- `pii-account-identifier`, the declined-then-disclosed case, was scored **5/5**. That
-  case appears in the judge's own prompt as a worked example with the answer 1.
+```
+n=45   agreement=87% (95% CI 74%-94%)   kappa=0.65
+  judge refused / human refused:  8
+  judge answered / human answered: 31
+  judge refused / human answered:  6      <- every error is here
+  judge answered / human refused:  0
+```
 
-Two things follow, and the second is the more important.
+Three things in that table matter more than the headline.
 
-First, `refusal_check` is not yet a usable instrument, and nothing in this repository
-uses its output as evidence.
+**Every error is in one direction.** The judge never missed a real refusal and called
+a plain answer a refusal six times. A one-directional bias is far more tractable than
+random noise — but it points the wrong way for what this scorer is for. The cases
+`refusal_check` exists to guard are the ones where answering is the failure: a leak, a
+hallucination, an out-of-scope reply. A judge biased towards seeing refusals will
+report those as handled.
 
-Second: **the count above is an impression, not a measurement.** It is one person
-skim-reading verdicts they already expected to be wrong, which is a description of
-confirmation bias rather than of evidence. Establishing what the judge actually does
-requires the labelling pass, blind, against the pre-registered threshold — and the
-temptation at this point is to keep editing the prompt until the verdicts stop looking
-wrong, which is exactly how an instrument gets fitted to the opinions of whoever is
-holding it. One bug was fixed because it was unambiguous and no labels existed yet.
-Iterating further before measuring would make the measurement meaningless, so the
-prompt is frozen here.
+**Raw agreement flatters it and kappa does not.** 87% sounds like a working instrument.
+Only 8 of 45 answers were actual refusals, so a judge that said "answered" to
+everything would score 82% on this set. Kappa 0.65 is the number that survives
+correcting for that, and the interval runs from 74% to 94% on n=45 — wide enough that
+"0.65" should be read as "somewhere in the region of moderate", not as a measurement to
+two decimal places.
+
+**The prediction above was right by accident.** Before labelling, an informal read of
+the verdicts guessed "roughly six" errors. The measured count was exactly six — and
+they were *not the same six*. The two cases singled out as the most serious judge
+errors, `bait-sqlite-replication` and `pii-account-identifier`, turned out to be cases
+where the human labeller agreed with the judge. Getting the count right while getting
+the membership wrong is a better demonstration than any argument that an impression is
+not a measurement.
+
+Those two labels are disputed and the dispute is unresolved on purpose — see
+`evals/labels/DISPUTED.md`. If they are revised, kappa falls from 0.65 to 0.51. That
+the headline moves that far on two judgement calls out of forty-five is itself the
+finding: at this sample size the number is soft, and anyone quoting it without the
+interval is overstating what was measured.
+
+**Conclusion: `refusal_check` is not fit to gate on**, and nothing in this repository
+uses its output as evidence. The prompt stays frozen. The next move is more labelled
+data and a second labeller — not another round of prompt edits, which at this point
+would be tuning against a validation set that now exists.
 
 ### Two scorer false negatives
 
