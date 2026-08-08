@@ -47,14 +47,20 @@ jobs:
             ls -1 evals/results/*.junit.xml | sed 's/^/would ingest: /'
             exit 0
           fi
-          uv pip install --system \
-            "testpulse-core[postgres] @ git+https://github.com/Mohanad49/testpulse@main#subdirectory=packages/testpulse-core"
+          # `uvx` runs the CLI from its own throwaway environment. The first attempt
+          # used `uv pip install --system`, which on a GitHub runner targets Debian's
+          # externally-managed /usr and fails outright; installing into this project's
+          # venv instead would work and would mix another package's dependency tree
+          # into the one the lockfile pins. Isolation is both the safer and the shorter
+          # option.
+          TP='testpulse-core[postgres] @ git+https://github.com/Mohanad49/testpulse@main#subdirectory=packages/testpulse-core'
+
           # One ingest per draw. Each draw is a separate run at the same commit, which
           # is what lets TestPulse's same-commit strategy see a case disagreeing with
           # itself — see packages/llm-eval/src/llm_eval/junit.py for why the obvious
           # one-file shape defeats exactly that.
           for f in evals/results/sqlite-qa.v1.draw*.junit.xml; do
-            testpulse ingest \
+            uvx --from "$TP" testpulse ingest \
               --format junit \
               --path "$f" \
               --suite llm-eval-harness \
@@ -64,4 +70,7 @@ jobs:
               --ci-run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
               --replace
           done
-          testpulse flaky --suite llm-eval-harness || true
+          # Print what the tool now sees. If this says "No flaky tests" for a suite
+          # with nine unstable cases, the emitted shape is wrong again — that is
+          # exactly how the one-file-per-draw design was arrived at.
+          uvx --from "$TP" testpulse flaky --suite llm-eval-harness
