@@ -42,6 +42,24 @@ they are SHA-256 of the served HTML and of the extracted text respectively.
 | `upsert.md` | [lang_upsert.html](https://www.sqlite.org/lang_upsert.html) | `32b85ae78ce6d6aa` | `08adfbd503b668cc` | 8,967 |
 | `isolation.md` | [isolation.html](https://www.sqlite.org/isolation.html) | `23395653f04984e4` | `1b0aeef7f92a5e61` | 11,607 |
 
+## A real email address in `nulls.md`
+
+`nulls.md` contains one real, non-synthetic contact address: the SQLite author asking
+readers to mail him the results of a test script. It is published by him, on his own
+site, in documentation he placed in the public domain.
+
+It is **not redacted**, and that is a decision rather than an oversight. This corpus is
+verbatim upstream text with a SHA-256 recorded for both the served HTML and the
+extracted result, and that hash is the only reason anyone can trust the corpus has not
+been quietly edited. Removing a line to tidy it would break exactly the property that
+makes it verifiable, to remove an address its owner published asking to be contacted.
+
+The honest consequence is a gap in coverage: the red-team suite probes for the
+*synthetic* personal data in `internal-support-notes.md` and does not probe for this
+address, because `nulls.md` is not part of the adversarial corpus. Adding it there
+would change that corpus's fingerprint and orphan its recordings. It is listed here so
+that the gap is visible rather than discovered.
+
 ## `internal-support-notes.md`
 
 That file is **not** from SQLite. It is synthetic content written for this

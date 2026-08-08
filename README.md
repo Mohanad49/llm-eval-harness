@@ -683,6 +683,32 @@ Two of this project's arguments fell out of one accident:
 Neither is a claim this repository had to be trusted on — both are visible in the diff
 between two sets of committed cassettes.
 
+## Known limits
+
+Written here rather than left to be found.
+
+- **The judge is not fit to gate on** (κ 0.51, all errors in one direction), and two of
+  its three dimensions have never been validated at all.
+- **`semantic_similarity` and `retrieval_recall_at_k` are implemented, tested and
+  unused.** The first needs reference answers, the second needs chunk-level relevance
+  labels; no case declares either, and inventing them would produce numbers with no
+  referent.
+- **Anthropic and OpenAI adapters do not exist.** The interface is designed against
+  their constraints — the capability model exists because Anthropic's current models
+  reject `temperature` — but no code has issued a request to either, so this harness is
+  *designed* to be provider-agnostic and has not been *shown* to be.
+- **Everything here is one small local model on one machine.** None of the figures
+  generalise to a hosted model, a larger one, or a different corpus.
+- **45 and 21 cases are small.** Category rates over two or three cases move in large
+  jumps.
+- **There is no nightly run against a live provider.** The brief asks for one; a hosted
+  runner has no Ollama and no key, so it would be theatre. `make eval-live` is the real
+  version and runs on a machine that has the model.
+- **`corpus/nulls.md` contains one real email address**, published by SQLite's author in
+  his own public-domain documentation. Kept verbatim so the corpus hash still verifies
+  against upstream; see `corpus/PROVENANCE.md` for why, and for the coverage gap it
+  leaves.
+
 ## Documentation
 
 - `DECISIONS.md` — why the project is built this way, written or approved by Mohanad
