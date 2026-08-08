@@ -1,5 +1,9 @@
 # LLM Evaluation & Prompt-Regression Harness
 
+[![CI](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Report](https://img.shields.io/badge/report-evals%2Freport%2Findex.html-3987e5.svg)](evals/report/index.html)
+
 A pytest-native harness for evaluating LLM-powered features. It exists because
 `assertEqual` does not work on a probabilistic system: the same prompt and the same
 model can produce a different answer on the next call, so a single pass or fail says
@@ -36,6 +40,54 @@ and treating it as a first-class result — rather than as a pass or a failure d
 on the day — is most of what this harness does. A case that is *sometimes* right has
 not been measured yet, and the honest thing to report about it is that, not a number.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph SUT["System under test — a separate package"]
+    corpus[("corpus/<br/>committed, hashed")]
+    prompts[["prompts/<br/>answer.v1, answer.v2"]]
+    ragbot["ragbot<br/>FastAPI · POST /ask · GET /config"]
+    corpus --> ragbot
+    prompts --> ragbot
+  end
+
+  subgraph HARNESS["llm-eval — the deliverable"]
+    dataset[("evals/datasets/<br/>versioned JSONL + changelog")]
+    plugin["pytest plugin<br/>@eval_case · N draws per case"]
+    scorers["11 scorers<br/>offline · embeddings · judge"]
+    sampling["sampling<br/>pass rate + Wilson interval"]
+    gate["baseline gate<br/>+ red-team gate"]
+    dataset --> plugin --> scorers --> sampling --> gate
+  end
+
+  store[("evals/cassettes/<br/>content-addressed<br/>never overwritten")]
+  judge["judge — qwen3:8b<br/>κ 0.51, gates nothing"]
+  labels[("evals/labels/<br/>human labels")]
+
+  plugin -- "HTTP, never import" --> ragbot
+  ragbot -. "record" .-> store
+  store -- "replay: CI needs no model" --> plugin
+  scorers --> judge
+  judge -. "record" .-> store
+  judge --> agreement["agreement<br/>Cohen's κ + CI"]
+  labels --> agreement
+
+  gate --> report["HTML report"]
+  gate --> junit["JUnit XML"]
+  junit --> testpulse["TestPulse<br/>flake detection"]
+```
+
+The one edge worth pointing at is **`plugin -- HTTP --> ragbot`**. The harness never
+imports the system it measures; if it did, this would be a unit-test suite for one
+Python package rather than something that could be pointed at a service written in
+anything. Everything the harness knows about the subject arrives through `/ask` and
+`/config`.
+
+The second is **`store -- replay --> plugin`**. Every generation is recorded once and
+replayed thereafter, which is what lets CI evaluate 45 cases at five draws each with no
+GPU, no Ollama and no API key.
+
 ## Delivery status
 
 | Phase | Deliverable | Status |
@@ -54,13 +106,17 @@ not been measured yet, and the honest thing to report about it is that, not a nu
 | `exact_match`, `normalised_match`, `regex`, `json_schema_valid` | no | Implemented, unit-tested |
 | `must_not_contain` guardrail | no | Implemented, applied to every case that declares one |
 | `retrieval_precision_at_k`, `retrieval_hit` | no | Implemented, document-level relevance |
+| `retrieval_recall_at_k` | no | Implemented; **unused** — needs chunk-level labels no case declares |
 | `semantic_similarity` | embeddings | Implemented; no default threshold, by design |
 | `refusal_check` | judge | Implemented; measured at **kappa 0.51**, not gated on |
 | `llm_as_judge`, `groundedness` | judge | Implemented, **unvalidated** — no labelling pass run |
 
-There is deliberately no `recall_at_k`. See `scorers/retrieval.py` for why a
-document-level recall would move for reasons that have nothing to do with the
-retriever.
+`retrieval_recall_at_k` requires each case to name its `relevant_chunks` and raises
+when they are absent, rather than falling back to "every chunk in the source document"
+— that denominator would make recall drop as the documentation grew, reporting a fact
+about the corpus as a fact about the retriever. No case declares them (398 chunks
+against 45 questions), so the scorer is implemented, tested and unused. Same for
+`semantic_similarity`, which no case uses because none has a reference answer.
 
 ### The judge has been measured, and it is not good enough to gate on
 

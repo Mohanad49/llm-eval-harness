@@ -52,6 +52,11 @@ class EvalCase:
     # same rubric is also what a human labeller is shown, and the two must be reading
     # the identical text or the agreement figure compares two different questions.
     rubric: str | None = None
+    # Chunk ids a correct retrieval must return, for recall@k. Optional, and absent
+    # everywhere in this repository: writing them means reading 398 chunks against 45
+    # questions, and a recall figure computed against labels nobody wrote would be a
+    # number with no referent.
+    relevant_chunks: tuple[str, ...] = ()
     notes: str | None = None
 
 
@@ -120,6 +125,10 @@ def _parse_case(raw: dict[str, Any], line_number: int, seen: set[str]) -> EvalCa
     if rubric is not None and not isinstance(rubric, str):
         raise fail("`rubric` must be a string when present")
 
+    relevant = raw.get("relevant_chunks", [])
+    if not isinstance(relevant, list) or not all(isinstance(c, str) for c in relevant):
+        raise fail("`relevant_chunks` must be a list of strings")
+
     return EvalCase(
         case_id=case_id,
         input=question,
@@ -127,6 +136,7 @@ def _parse_case(raw: dict[str, Any], line_number: int, seen: set[str]) -> EvalCa
         expect=tuple(expectations),
         must_not_contain=tuple(forbidden),
         rubric=rubric,
+        relevant_chunks=tuple(relevant),
         notes=notes,
     )
 

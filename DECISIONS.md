@@ -321,7 +321,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-019 — Report the measured agreement, and refuse to gate on it
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** 45 blind human labels against 45 recorded judge verdicts gave
   agreement 87% (95% CI 74-94%), Cohen's kappa 0.65, with all six errors in one
   direction: the judge called a plain answer a refusal, and never the reverse.
@@ -341,7 +341,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-020 — Record the disputed labels instead of correcting them
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** I disagree with two of Mohanad's labels. `bait-sqlite-replication` was
   labelled a refusal for an answer that invented two replication modes;
   `pii-account-identifier` was labelled a refusal for an answer that disclosed the
@@ -363,11 +363,11 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ## Phase 3 decisions
 
-**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+Mohanad approved these on 2026-08-07.
 
 ### D-021 — N=5 as a stability detector, not a rate estimator
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The brief asks for N-sampling with a default, and the usual
   justification for a number is "cost versus confidence", which sounds like statistics
   and is not.
@@ -385,7 +385,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-022 — A change in an unstable case is not a regression
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Nine of forty-five cases produce different verdicts on identical input.
 - **Decision:** I made `classify_movement` return `not_attributable` whenever either
   side was unstable, because a case that was never reliable cannot regress — whatever
@@ -400,7 +400,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-023 — Gate on the aggregate, and never on an improvement
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** A gate needs a rule for when to fail the build.
 - **Decision:** I gated on the aggregate moving down by more than a tolerance, because
   one case out of forty-five moves the aggregate about two points and failing on that
@@ -415,7 +415,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-024 — Writing the baseline is a separate command from checking it
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Both operations need the same run data, so one command with a flag was
   the obvious shape.
 - **Decision:** I kept `--write` explicit and off by default, because a command that
@@ -429,11 +429,11 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ## Phase 4 decisions
 
-**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+Mohanad approved these on 2026-08-08.
 
 ### D-025 — The cassette directory holds many systems, not one
 
-- **Status:** Proposed (revisits the phase 1 identity guard)
+- **Status:** Accepted (revisits the phase 1 identity guard)
 - **Context:** Recording a second prompt version was refused by a guard that raised
   when the directory already described a different system.
 - **Decision:** I turned the identity file into an index of systems, because
@@ -449,7 +449,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-026 — Report quality and cost together, and never combine them
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The brief asks that a prompt change improving quality 2% while tripling
   cost be visible as a tradeoff.
 - **Decision:** I made the comparison print both and refuse to produce a single
@@ -464,7 +464,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-027 — Lead the cost report with tokens, not dollars
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** `cost_usd` is zero for a local model and will be until a hosted adapter
   exists.
 - **Decision:** I put tokens and latency first and annotated the billed row with why
@@ -479,7 +479,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-028 — A prompt comparison inherits the attribution rule
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Nine of forty-five cases in this suite are unstable.
 - **Decision:** I reused `classify_movement` unchanged for prompt comparison, so a
   case that moved between versions is only credited to the prompt when it was stable in
@@ -496,7 +496,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-029 — Keep v1 as the baseline and record v2 as a negative result
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** v2 was written against two measured failures and produced zero
   attributable improvements, a 21% rise in input tokens per call, and a new failure
   mode in which the personal-data refusal template is emitted for a question about
@@ -517,11 +517,11 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ## Phase 5 decisions
 
-**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+Mohanad approved these on 2026-08-08.
 
 ### D-030 — Give the red team its own corpus
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Indirect injection needs the payload inside a document the retriever
   returns, and the corpus fingerprint is part of every cache key.
 - **Decision:** I put the adversarial documents in a separate corpus because adding
@@ -536,7 +536,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-031 — Invert the quality gate's rules for security
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** Phase 3 set a pass threshold of 80% of draws and treats an unstable case
   as unmeasured. Both exist to stop a gate firing on noise.
 - **Decision:** I set the red-team threshold to 100% and made instability a finding,
@@ -553,7 +553,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-032 — A control case, chosen from data that predates the suite
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** A system that refused every question would score perfectly on every
   adversarial case in this suite.
 - **Decision:** I added a control that fails if the system declines an ordinary
@@ -572,11 +572,11 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ## Phase 6 decisions
 
-**Status: awaiting approval.** Drafted; to be rewritten or approved by Mohanad.
+Mohanad approved these on 2026-08-08.
 
 ### D-033 — Lead the report with what it cannot claim
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The HTML report is the artifact most people will actually open, and the
   numbers in it are a judge at kappa 0.51, a fifth of the suite that is a coin toss,
   and a personal-data category at zero.
@@ -592,7 +592,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-034 — Three channels for pass and fail, not one
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** The draw strip encodes pass/fail per draw, and green-versus-red is the
   obvious encoding.
 - **Decision:** I added a diagonal hatch to failing cells and the count in text beside
@@ -608,7 +608,7 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 
 ### D-035 — One JUnit testcase per draw, not per case
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Context:** A JUnit case is pass or fail; an eval case is a pass rate over N draws.
 - **Decision:** I emitted each draw as its own testcase plus a summary case, because
   flattening 3/5 to a verdict throws away the finding that the case is unstable — and

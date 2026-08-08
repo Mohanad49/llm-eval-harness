@@ -122,6 +122,32 @@ td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-alig
 }
 .strip-label { font-family: var(--mono); font-variant-numeric: tabular-nums; margin-left: 10px; color: var(--ink-2); }
 
+/* Per-case drill-down. Collapsed by default: forty-five cases at five draws is 225
+   answers, and a page that opens with all of them is a page nobody scrolls. */
+tr.drill td { padding: 0 0 8px; border-bottom: 1px solid var(--hairline); }
+tr.drill details { font-size: 13px; }
+tr.drill summary {
+  cursor: pointer; color: var(--ink-muted); font-size: 12.5px; padding: 2px 0 6px;
+  list-style: none;
+}
+tr.drill summary::-webkit-details-marker { display: none; }
+tr.drill summary::before { content: "▸ "; color: var(--ink-muted); }
+tr.drill details[open] summary::before { content: "▾ "; }
+tr.drill summary:hover { color: var(--ink-2); }
+.draws { display: grid; gap: 8px; padding: 4px 0 10px 14px; }
+.draw { border-left: 2px solid var(--hairline); padding-left: 12px; }
+.draw-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.draw-n { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+.draw-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+.draw blockquote {
+  margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 6px;
+  font-size: 12.5px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.draw .why {
+  margin-top: 5px; font-family: var(--mono); font-size: 11px; color: var(--critical);
+  overflow-wrap: anywhere;
+}
+
 .tag {
   display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em;
   text-transform: uppercase; padding: 2px 7px; border-radius: 999px;

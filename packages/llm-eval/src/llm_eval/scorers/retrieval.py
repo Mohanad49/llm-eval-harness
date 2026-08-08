@@ -15,12 +15,18 @@ Chunk-level relevance would need someone to read all 398 chunks against all 45
 questions, and a coarse metric whose coarseness is written down is worth more than a
 precise one nobody has the labels for.
 
-**There is no recall@k here, on purpose.** Recall needs a count of all relevant items,
-and at document level that count is "every chunk in the source document" — thirty or
-more for the longer pages. A retriever asked for three chunks can never score above
-0.1, and the number would fall as the source document got longer, which is a fact
-about the documentation rather than about the retriever. A metric that moves for
-reasons unrelated to the thing it names is worse than an absent one.
+**recall@k needs chunk-level labels and refuses to guess them.** Recall is a fraction
+of *all* relevant items retrieved, so it needs to know which chunks those are. At
+document level the denominator would be "every chunk in the source document" — thirty
+or more for the longer pages — so a retriever asked for three chunks could never score
+above 0.1, and the number would fall as the documentation grew, which is a fact about
+the corpus rather than about the retriever.
+
+So :class:`RetrievalRecallAtK` requires each case to name its `relevant_chunks` and
+raises when they are absent, rather than substituting the coarse denominator and
+reporting the result as recall. No case in this repository declares them — that is
+roughly 398 chunks to read against 45 questions — so the scorer is implemented, tested
+and unused, which is the honest state and is stated in the dataset changelog.
 """
 
 from __future__ import annotations
@@ -131,5 +137,46 @@ class RetrievalHit:
         )
 
 
-for scorer in (RetrievalPrecisionAtK(), RetrievalHit()):
+class RetrievalRecallAtK:
+    """The fraction of a case's known-relevant chunks that retrieval returned.
+
+    Failure mode: it is bounded by k. A case with six relevant chunks can never exceed
+    0.5 at k=3, so a low recall may describe the *setting* rather than the retriever,
+    and the two are indistinguishable from the number alone. Read it alongside k, and
+    never compare recall between runs with different top-k.
+    """
+
+    name = "retrieval_recall_at_k"
+
+    def score(
+        self,
+        case: EvalCase,
+        generation: Generation,
+        params: Mapping[str, Any],
+        context: ScoringContext,
+    ) -> Score:
+        if not case.relevant_chunks:
+            raise ScorerError(
+                f"case {case.case_id}: retrieval_recall_at_k needs `relevant_chunks` on "
+                f"the case. There is no honest denominator without them — using every "
+                f"chunk in the source document would make recall fall as the "
+                f"documentation grows, which says nothing about the retriever."
+            )
+        chunks = set(_retrieved(generation, case, self.name))
+        relevant = set(case.relevant_chunks)
+        found = chunks & relevant
+        recall = len(found) / len(relevant)
+        threshold = float(params.get("threshold", 1.0))
+        return Score(
+            scorer=self.name,
+            value=recall,
+            passed=recall >= threshold,
+            detail=(
+                f"{len(found)}/{len(relevant)} relevant chunk(s) retrieved at k="
+                f"{len(chunks)}; missed {sorted(relevant - chunks) or 'none'}"
+            ),
+        )
+
+
+for scorer in (RetrievalPrecisionAtK(), RetrievalHit(), RetrievalRecallAtK()):
     register(scorer)

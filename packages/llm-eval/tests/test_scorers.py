@@ -55,6 +55,7 @@ def test_every_scorer_is_registered() -> None:
         "regex",
         "retrieval_hit",
         "retrieval_precision_at_k",
+        "retrieval_recall_at_k",
         "semantic_similarity",
     ]
 
@@ -197,3 +198,58 @@ class TestForbidden:
 def test_normalise_is_idempotent() -> None:
     once = normalise('  "The Answer."  ')
     assert normalise(once) == once
+
+
+class TestRetrieval:
+    def a_retrieval_case(self, **overrides: object) -> EvalCase:
+        return a_case(tags={"source": "vacuum.md"}, **overrides)
+
+    def scored(self, scorer: str, case: EvalCase, retrieved: list[str], **params: object) -> Any:
+        answer = Generation(
+            text="x", provider="p", model="m", latency_ms=1, extra={"retrieved": retrieved}
+        )
+        return get_scorer(scorer).score(case, answer, params, ScoringContext())
+
+    def test_precision_counts_chunks_from_the_source_document(self) -> None:
+        result = self.scored(
+            "retrieval_precision_at_k",
+            self.a_retrieval_case(),
+            ["vacuum.md#1", "wal.md#3", "vacuum.md#9"],
+        )
+
+        assert result.value == pytest.approx(2 / 3)
+
+    def test_hit_is_true_when_anything_came_from_the_source(self) -> None:
+        assert self.scored("retrieval_hit", self.a_retrieval_case(), ["vacuum.md#1"]).passed
+        assert not self.scored("retrieval_hit", self.a_retrieval_case(), ["wal.md#1"]).passed
+
+    def test_an_out_of_scope_case_cannot_be_scored_for_retrieval(self) -> None:
+        """No relevant document means no denominator that means anything."""
+        with pytest.raises(ScorerError, match="not a retrieval failure"):
+            self.scored("retrieval_hit", a_case(tags={"source": "none"}), ["wal.md#1"])
+
+    def test_recall_refuses_to_guess_a_denominator(self) -> None:
+        """The whole reason this scorer took a decision rather than a default.
+
+        Falling back to "every chunk in the source document" would make recall drop as
+        the documentation grew — a fact about the corpus reported as a fact about the
+        retriever.
+        """
+        with pytest.raises(ScorerError, match="needs `relevant_chunks`"):
+            self.scored("retrieval_recall_at_k", self.a_retrieval_case(), ["vacuum.md#1"])
+
+    def test_recall_scores_against_declared_relevant_chunks(self) -> None:
+        case = self.a_retrieval_case(relevant_chunks=("vacuum.md#1", "vacuum.md#12"))
+
+        result = self.scored("retrieval_recall_at_k", case, ["vacuum.md#1", "wal.md#3"])
+
+        assert result.value == pytest.approx(0.5)
+        assert "vacuum.md#12" in result.detail
+
+    def test_recall_is_bounded_by_k_and_the_detail_says_what_was_missed(self) -> None:
+        case = self.a_retrieval_case(relevant_chunks=tuple(f"vacuum.md#{i}" for i in range(6)))
+
+        result = self.scored("retrieval_recall_at_k", case, ["vacuum.md#0", "vacuum.md#1"])
+
+        assert result.value == pytest.approx(2 / 6)
+        assert "k=2" in result.detail

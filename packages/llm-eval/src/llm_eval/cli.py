@@ -28,7 +28,8 @@ from pathlib import Path
 import typer
 
 from llm_eval.agreement import measure
-from llm_eval.baseline import DEFAULT_TOLERANCE, compare, load_baseline, save_baseline
+from llm_eval.baseline import DEFAULT_TOLERANCE, load_baseline, save_baseline
+from llm_eval.baseline import compare as compare_summaries
 from llm_eval.comparison import RunProfile, measure_cost
 from llm_eval.comparison import compare_prompts as compare_runs
 from llm_eval.config import Settings, load_settings
@@ -308,7 +309,7 @@ def label(
 
 
 @app.command()
-def compare_prompts(
+def compare(
     dataset: str = typer.Option(..., help="Dataset identity, e.g. sqlite-qa.v1"),
     baseline_version: str = typer.Option(..., "--baseline", help="Prompt version, e.g. v1"),
     candidate: str = typer.Option(..., "--candidate", help="Prompt version, e.g. v2"),
@@ -396,7 +397,7 @@ def baseline(
             )
         return
 
-    comparison = compare(load_baseline(baseline_path), current, tolerance)
+    comparison = compare_summaries(load_baseline(baseline_path), current, tolerance)
     typer.echo(comparison.report())
     if not comparison.gate_passed:
         raise typer.Exit(1)

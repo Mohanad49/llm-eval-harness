@@ -116,6 +116,33 @@ def tile(label: str, value: str, sub: str, *, alert: bool = False, small: bool =
     )
 
 
+def drilldown(case: dict[str, Any]) -> str:
+    """Every draw's answer, collapsed behind the row.
+
+    The brief asks for a per-case drill-down showing all N samples, and on an unstable
+    case that is the only view that explains anything: the pass rate says the system
+    disagreed with itself, and only the texts say how.
+    """
+    rows = []
+    for sample in case["samples"]:
+        verdict = "pass" if sample["passed"] else "fail"
+        reasons = "; ".join(
+            f"{s['scorer']}: {s['detail']}" for s in sample["scores"] if not s["passed"]
+        )
+        rows.append(
+            f'<div class="draw"><div class="draw-head">'
+            f'<span class="cell {verdict}"></span>'
+            f'<span class="draw-n">draw {sample["sample_index"]}</span>'
+            f'<span class="draw-meta">{sample["latency_ms"] / 1000:.0f}s'
+            f"{f' &middot; {sample["output_tokens"]} tok' if sample.get('output_tokens') else ''}"
+            f"</span></div>"
+            f"<blockquote>{esc(sample['answer'])}</blockquote>"
+            + (f'<div class="why">{esc(reasons)}</div>' if reasons else "")
+            + "</div>"
+        )
+    return "".join(rows)
+
+
 def stability_table(suite: Suite) -> str:
     rows = []
     for case in sorted(suite.cases, key=lambda c: (c["passes"], c["case_id"])):
@@ -128,6 +155,10 @@ def stability_table(suite: Suite) -> str:
             f"<td>{interval_mark(summary)}</td>"
             f'<td><span class="tag {esc(case["stability"])}">{esc(case["stability"])}</span></td>'
             "</tr>"
+            '<tr class="drill"><td colspan="5"><details>'
+            f"<summary>{esc(case['question'])}</summary>"
+            f'<div class="draws">{drilldown(case)}</div>'
+            "</details></td></tr>"
         )
     return (
         '<div class="scroll"><table><thead><tr>'
