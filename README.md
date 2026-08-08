@@ -259,6 +259,11 @@ Ingested, TestPulse finds the instability independently:
 Those are the same cases this harness flags as unstable, found by a different tool from
 the emitted files alone.
 
+The scores are from one ingest of five draws and are not a fixed property of the suite:
+every push adds five more runs to the window the rates are computed over, so a reader
+checking the live instance will see the same cases with different numbers. What is
+stable is which cases appear, not where they sit.
+
 The `.github/workflows/testpulse.yml` job ships them on every push to `main`. It needs a
 `TESTPULSE_DATABASE_URL` secret; without one it prints what it would have ingested and
 exits clean, so a fork is not greeted by a red build for a service it cannot reach.

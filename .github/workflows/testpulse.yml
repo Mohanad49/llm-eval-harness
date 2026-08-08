@@ -15,6 +15,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Two runs of this job at one commit ingest the same replayed cassettes twice. That
+# adds no information — the draws are identical — while inflating the run count the
+# flake rates are computed over, so the published percentages drift away from what a
+# single honest run measured. A push and a manual dispatch firing together is enough
+# to cause it, which is exactly how it was found.
+concurrency:
+  group: testpulse-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ingest:
     name: Ingest eval results
