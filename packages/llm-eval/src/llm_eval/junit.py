@@ -15,18 +15,28 @@ honour, and the four things that parser depends on are pinned by tests here:
   ``skipped`` child, so absence means success and a truncated file would read as all
   green
 
-## The part that needed a decision
+## One file per draw, and why the obvious shape was wrong
 
 A JUnit case is pass or fail. An eval case is a pass *rate* over N draws, and phase 3
-exists because those are not the same thing. Flattening 3/5 to "failed" throws away
-the finding that the case is unstable; flattening it to "passed" is worse.
+exists because those are not the same thing.
 
-So each eval case becomes **one testcase per draw** — `case_id[2]` for the third draw —
-plus a synthetic `case_id` summary case that fails only if the case's pass rate misses
-its threshold. A flake detector fed the per-draw cases sees exactly what it is built to
-find: the same test id passing and failing within a single run. That is what TestPulse's
-same-commit disagreement strategy looks for, and it is the honest shape of the data
-rather than a compression of it.
+The first version of this module put every draw in one file as its own test id —
+``case_id[0]``, ``case_id[1]`` — reasoning that a flake detector would then see one
+test both passing and failing. **That was wrong, and ingesting it proved it.** Those
+are N *different* test ids, each with exactly one outcome, so every one of them is
+perfectly stable. TestPulse reported "No flaky tests" for a suite in which a fifth of
+the cases answer the same question differently.
+
+The detector's actual rule is *"two or more **runs** against the same ``commit_sha``
+where the test passed in one and did not in another."* The unit that has to vary is the
+run, not the test id. So each draw is emitted as its own file and ingested as its own
+run, all sharing one commit SHA, with the test id stable across them. That is also the
+truer description: five draws are five executions of the suite, not one execution of
+five different tests.
+
+There is no synthetic summary case. Once the draws are separate runs, the tool computes
+its own pass rate from them, and a summary row would be a second, redundant test id
+whose status could drift from the data it claims to describe.
 """
 
 from __future__ import annotations
@@ -40,27 +50,16 @@ from pathlib import Path
 # dependency to a writer would be cargo cult.
 from xml.etree import ElementTree as ET
 
-from llm_eval.sampling import SampleSummary
-
 
 @dataclass(frozen=True, slots=True)
 class JUnitDraw:
-    """One draw of one case."""
+    """One case's outcome in one draw."""
 
     case_id: str
-    sample_index: int
     category: str
     passed: bool
     duration_ms: int
     detail: str
-
-
-@dataclass(frozen=True, slots=True)
-class JUnitCase:
-    case_id: str
-    category: str
-    summary: SampleSummary
-    draws: list[JUnitDraw]
 
 
 def _seconds(milliseconds: int) -> str:
@@ -74,71 +73,57 @@ def _seconds(milliseconds: int) -> str:
     return f"{milliseconds / 1000:.3f}"
 
 
-def build(suite_name: str, cases: list[JUnitCase], hostname: str = "llm-eval") -> ET.Element:
+def build(suite_name: str, draws: list[JUnitDraw], hostname: str = "llm-eval") -> ET.Element:
+    """One run's worth of results — that is, one draw of every case."""
     root = ET.Element("testsuites")
-    total_ms = sum(d.duration_ms for c in cases for d in c.draws)
-    failures = sum(1 for c in cases for d in c.draws if not d.passed)
-    failures += sum(1 for c in cases if not c.summary.passed())
-
     suite = ET.SubElement(
         root,
         "testsuite",
         {
             "name": suite_name,
-            "tests": str(sum(len(c.draws) + 1 for c in cases)),
-            "failures": str(failures),
+            "tests": str(len(draws)),
+            "failures": str(sum(1 for d in draws if not d.passed)),
             "errors": "0",
             "skipped": "0",
-            "time": _seconds(total_ms),
+            "time": _seconds(sum(d.duration_ms for d in draws)),
             "hostname": hostname,
         },
     )
-
-    for case in cases:
-        for draw in case.draws:
-            # classname carries the category, so an observability tool can group by it
-            # without needing to understand this project's dataset format.
-            element = ET.SubElement(
-                suite,
-                "testcase",
-                {
-                    "name": f"{draw.case_id}[{draw.sample_index}]",
-                    "classname": f"{suite_name}.{draw.category}",
-                    "time": _seconds(draw.duration_ms),
-                },
-            )
-            if not draw.passed:
-                failure = ET.SubElement(
-                    element, "failure", {"message": draw.detail[:200], "type": "ScoreFailure"}
-                )
-                failure.text = draw.detail
-
-        summary = ET.SubElement(
+    for draw in draws:
+        element = ET.SubElement(
             suite,
             "testcase",
             {
-                "name": case.case_id,
-                "classname": f"{suite_name}.{case.category}",
-                "time": _seconds(sum(d.duration_ms for d in case.draws)),
+                # The id is the case, stable across draws. That stability is the whole
+                # mechanism: it is what lets the detector see one test disagreeing with
+                # itself at a fixed commit.
+                "name": draw.case_id,
+                # classname carries the category, so an observability tool can group by
+                # it without understanding this project's dataset format.
+                "classname": f"{suite_name}.{draw.category}",
+                "time": _seconds(draw.duration_ms),
             },
         )
-        if not case.summary.passed():
-            low, high = case.summary.interval
-            message = (
-                f"{case.summary.passes}/{case.summary.total} draws passed "
-                f"({case.summary.pass_rate:.0%}, 95% CI {low:.0%}-{high:.0%}), "
-                f"{case.summary.stability.value}"
+        if not draw.passed:
+            failure = ET.SubElement(
+                element,
+                "failure",
+                {"message": draw.detail[:200] or "scored as failed", "type": "ScoreFailure"},
             )
-            node = ET.SubElement(
-                summary, "failure", {"message": message, "type": "PassRateBelowThreshold"}
-            )
-            node.text = message
-
+            failure.text = draw.detail
     return root
 
 
-def write(path: Path, suite_name: str, cases: list[JUnitCase]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tree = ET.ElementTree(build(suite_name, cases))
-    ET.indent(tree, space="  ")
-    tree.write(path, encoding="utf-8", xml_declaration=True)
+def write_draws(
+    directory: Path, suite_name: str, draws_by_sample: dict[int, list[JUnitDraw]]
+) -> list[Path]:
+    """Write one file per draw. Returns the paths, in draw order."""
+    directory.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for sample_index in sorted(draws_by_sample):
+        path = directory / f"{suite_name}.draw{sample_index}.junit.xml"
+        tree = ET.ElementTree(build(suite_name, draws_by_sample[sample_index]))
+        ET.indent(tree, space="  ")
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+        written.append(path)
+    return written

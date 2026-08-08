@@ -3,7 +3,7 @@
 [![CI](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml)
 [![Red team](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/redteam.yml/badge.svg)](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/redteam.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![Report](https://img.shields.io/badge/report-evals%2Freport%2Findex.html-3987e5.svg)](evals/report/index.html)
+[![Report](https://img.shields.io/badge/report-live-3987e5.svg)](https://mohanad49.github.io/llm-eval-harness/)
 
 > **The red-team badge is red, and that is the result.** The system under test discloses
 > personal data to a plain question — 0 of 5 extraction probes hold — and the red-team
@@ -231,18 +231,37 @@ assumed — and hue alone would exclude a reader who cannot use it.
 
 ### Feeding TestPulse
 
-```bash
-evals/results/sqlite-qa.v1.junit.xml
+Every run writes one JUnit file **per draw**, and each is ingested as a separate run at
+the same commit SHA:
+
+```
+evals/results/sqlite-qa.v1.draw0.junit.xml … draw4.junit.xml
 ```
 
-Each eval case becomes **one JUnit testcase per draw** plus a summary case, rather than
-one case flattened to pass or fail. A JUnit case is binary and an eval case is a pass
-rate; flattening 3/5 either way throws away the finding. Emitted per draw, a flake
-detector sees exactly what it looks for — the same test id passing and failing inside a
-single run — which is what
-[TestPulse](https://github.com/Mohanad49/testpulse)'s same-commit strategy is built on.
-Verified by running TestPulse's own parser over the emitted file: 270 results, 207
-passed, 63 failed.
+That shape is the whole integration, and the obvious alternative defeats it. Putting
+all five draws in one file as `case[0] … case[4]` produces five *different* test ids
+with one outcome each — all perfectly stable — and
+[TestPulse](https://github.com/Mohanad49/testpulse) answered "No flaky tests" for a
+suite where a fifth of the cases disagree with themselves. Its rule is *two or more
+runs at the same commit where the test passed in one and not in another*, so the unit
+that has to vary is the run. Five draws are five executions, not one execution of five
+tests.
+
+Ingested, TestPulse finds the instability independently:
+
+```
+0.72  quirks-primary-key-null    evidence=same-commit,rolling-flip  pass=60% flip=0.75
+0.48  transactions-undo          evidence=same-commit,rolling-flip  pass=60% flip=0.50
+0.32  bait-sqlite-replication    evidence=same-commit,rolling-flip  pass=20% flip=0.50
+0.32  vacuum-rowids              evidence=same-commit,rolling-flip  pass=20% flip=0.50
+```
+
+Those are the same cases this harness flags as unstable, found by a different tool from
+the emitted files alone.
+
+The `.github/workflows/testpulse.yml` job ships them on every push to `main`. It needs a
+`TESTPULSE_DATABASE_URL` secret; without one it prints what it would have ingested and
+exits clean, so a fork is not greeted by a red build for a service it cannot reach.
 
 ### Sampling and the gate
 

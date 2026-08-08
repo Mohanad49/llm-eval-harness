@@ -1,0 +1,67 @@
+name: TestPulse
+
+# Ships this suite's results to the TestPulse instance, which is a separate project
+# of mine: https://github.com/Mohanad49/testpulse
+#
+# Main only, and not on pull requests. A branch that never merges would leave runs in
+# the history, and the flake numbers would end up describing code nobody is running.
+#
+# Needs the TESTPULSE_DATABASE_URL secret. Without it the job reports what it would
+# have done and exits clean, so a fork — which cannot see the secret — is not greeted
+# by a red build for a service it has no access to.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    name: Ingest eval results
+    runs-on: ubuntu-latest
+    env:
+      LLM_EVAL_SYSTEM: "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3"
+      LLM_EVAL_SAMPLES: "5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --frozen --all-extras
+
+      # Regenerate rather than trusting what is committed. The committed files are
+      # evidence for a reader; what gets ingested should be what this commit produces.
+      - name: Produce the JUnit files
+        run: uv run pytest evals/test_sqlite_qa.py -q
+
+      - name: Ingest into TestPulse
+        env:
+          TESTPULSE_DATABASE_URL: ${{ secrets.TESTPULSE_DATABASE_URL }}
+        run: |
+          if [ -z "$TESTPULSE_DATABASE_URL" ]; then
+            echo "TESTPULSE_DATABASE_URL is not set — skipping."
+            echo "Set it with: gh secret set TESTPULSE_DATABASE_URL --repo ${{ github.repository }}"
+            ls -1 evals/results/*.junit.xml | sed 's/^/would ingest: /'
+            exit 0
+          fi
+          uv pip install --system \
+            "testpulse-core[postgres] @ git+https://github.com/Mohanad49/testpulse@main#subdirectory=packages/testpulse-core"
+          # One ingest per draw. Each draw is a separate run at the same commit, which
+          # is what lets TestPulse's same-commit strategy see a case disagreeing with
+          # itself — see packages/llm-eval/src/llm_eval/junit.py for why the obvious
+          # one-file shape defeats exactly that.
+          for f in evals/results/sqlite-qa.v1.draw*.junit.xml; do
+            testpulse ingest \
+              --format junit \
+              --path "$f" \
+              --suite llm-eval-harness \
+              --commit "$GITHUB_SHA" \
+              --branch "$GITHUB_REF_NAME" \
+              --env replay-ci \
+              --ci-run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              --replace
+          done
+          testpulse flaky --suite llm-eval-harness || true

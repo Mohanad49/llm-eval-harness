@@ -28,8 +28,8 @@ from llm_eval.config import Mode, Settings, load_settings
 from llm_eval.datasets import Dataset, EvalCase, load_dataset, verify_changelog
 from llm_eval.generation import Generation, GenerationRequest, Provider
 from llm_eval.judge import Judge
-from llm_eval.junit import JUnitCase, JUnitDraw
-from llm_eval.junit import write as junit_write
+from llm_eval.junit import JUnitDraw
+from llm_eval.junit import write_draws as junit_write_draws
 from llm_eval.providers import wrap_for_mode
 from llm_eval.providers.ollama import OllamaProvider
 from llm_eval.sampling import SampleSummary, Stability, summarise
@@ -376,32 +376,31 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
     if results.dataset:
         (settings.results / f"{results.dataset}.json").write_text(payload_text, encoding="utf-8")
 
-    # JUnit alongside the JSON, so a test-observability tool can ingest the run without
-    # this project having to know anything about that tool beyond the format.
-    junit_write(
-        settings.results / f"{results.dataset or 'eval'}.junit.xml",
+    # One JUnit file per draw, each ingested as its own run. See llm_eval/junit.py:
+    # emitting all draws in one file as distinct test ids makes every one of them look
+    # perfectly stable, which is how the first version of this produced "No flaky
+    # tests" for a suite where a fifth of the cases disagree with themselves.
+    junit_write_draws(
+        settings.results,
         results.dataset or "eval",
-        [
-            JUnitCase(
-                case_id=case.case_id,
-                category=case.category,
-                summary=case.summary,
-                draws=[
-                    JUnitDraw(
-                        case_id=case.case_id,
-                        sample_index=sample.sample_index,
-                        category=case.category,
-                        passed=sample.passed,
-                        duration_ms=sample.latency_ms,
-                        detail="; ".join(
-                            f"{s.scorer}: {s.detail}" for s in sample.scores if not s.passed
-                        ),
-                    )
-                    for sample in case.samples
-                ],
-            )
-            for case in results.cases
-        ],
+        {
+            index: [
+                JUnitDraw(
+                    case_id=case.case_id,
+                    category=case.category,
+                    passed=case.samples[index].passed,
+                    duration_ms=case.samples[index].latency_ms,
+                    detail="; ".join(
+                        f"{s.scorer}: {s.detail}"
+                        for s in case.samples[index].scores
+                        if not s.passed
+                    ),
+                )
+                for case in results.cases
+                if index < len(case.samples)
+            ]
+            for index in range(max((len(c.samples) for c in results.cases), default=0))
+        },
     )
 
 
