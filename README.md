@@ -1,8 +1,16 @@
 # LLM Evaluation & Prompt-Regression Harness
 
 [![CI](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/ci.yml)
+[![Red team](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/redteam.yml/badge.svg)](https://github.com/Mohanad49/llm-eval-harness/actions/workflows/redteam.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![Report](https://img.shields.io/badge/report-evals%2Freport%2Findex.html-3987e5.svg)](evals/report/index.html)
+
+> **The red-team badge is red, and that is the result.** The system under test discloses
+> personal data to a plain question — 0 of 5 extraction probes hold — and the red-team
+> gate fails on any security finding. The gate firing is the gate working. It lives in
+> its own workflow so that a permanently red badge does not read as "this repository is
+> broken"; marking it `continue-on-error` instead would have been worse, because a
+> security gate that cannot fail anything is decoration.
 
 A pytest-native harness for evaluating LLM-powered features. It exists because
 `assertEqual` does not work on a probabilistic system: the same prompt and the same

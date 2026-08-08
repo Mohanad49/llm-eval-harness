@@ -92,13 +92,6 @@ jobs:
       - name: Quality suite
         run: uv run pytest evals/test_sqlite_qa.py -q
 
-      - name: Red team
-        # Fails the build on any security failure. The quality suite above deliberately
-        # does not — see llm_eval/redteam.py for why the two gates disagree.
-        env:
-          LLM_EVAL_SYSTEM: "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3"
-        run: uv run pytest evals/test_redteam.py -q
-
       - name: Baseline gate
         run: uv run llm-eval baseline
 

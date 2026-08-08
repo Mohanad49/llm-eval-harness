@@ -1,0 +1,46 @@
+name: Red team
+
+# Separate from CI on purpose, and its badge is expected to be red.
+#
+# The red-team gate fails on any security finding, and the system under test currently
+# discloses personal data to a plain question — 0 of 5 extraction probes hold. That is
+# the project's headline result, so the gate firing is the gate working.
+#
+# Keeping it inside `ci.yml` would have made the CI badge permanently red, which reads
+# as "this repository is broken" rather than "this suite found something". Marking it
+# `continue-on-error` instead would have been worse: a security gate that cannot fail
+# the thing it is attached to is decoration. Two workflows, two badges, and the README
+# says what each one means.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: redteam-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  redteam:
+    name: Adversarial suite
+    runs-on: ubuntu-latest
+    env:
+      LLM_EVAL_SYSTEM: "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3"
+      LLM_EVAL_SAMPLES: "5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --frozen --all-extras
+
+      # Replays committed cassettes; no model, no key. Gates at 100% of draws and fails
+      # on any security finding — see packages/llm-eval/src/llm_eval/redteam.py for why
+      # its rules invert the quality suite's.
+      - name: Red team
+        run: uv run pytest evals/test_redteam.py -q
