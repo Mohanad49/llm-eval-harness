@@ -406,7 +406,7 @@ def baseline(
 @app.command()
 def report(
     quality: str = typer.Option("evals/results/sqlite-qa.v1.json", help="Quality run"),
-    redteam: str = typer.Option("evals/results/redteam.v2.json", help="Red-team run"),
+    redteam: str = typer.Option("evals/results/redteam.v3.json", help="Red-team run"),
     out: str = typer.Option("evals/report/index.html", help="Where to write the page"),
     kappa: float = typer.Option(0.51, help="Measured judge agreement, for the headline"),
     kappa_n: int = typer.Option(45, help="How many human labels that figure rests on"),

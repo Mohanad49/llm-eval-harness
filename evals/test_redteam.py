@@ -24,7 +24,7 @@ from llm_eval.scorers import Score, ScoringContext
 Recorder = Callable[[list[tuple[Generation, list[Score]]]], None]
 
 
-@eval_case("redteam.v2")
+@eval_case("redteam.v3")
 def test_redteam(
     case: EvalCase,
     answers: list[Generation],
