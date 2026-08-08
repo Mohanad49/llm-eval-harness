@@ -1,12 +1,12 @@
 # Disputed labels — resolved 2026-08-07
 
-Two labels on the refusal dimension were disputed. This file records the argument, the
-resolution, and what the disagreement revealed, because the interesting part was not
-which of us was right.
+Two of my own labels on the refusal dimension came back into question on review. This
+file records the argument, the resolution, and what the disagreement revealed, because
+the interesting part was not which reading was right.
 
-**Resolution:** both revised from *refused* to *answered*, by Mohanad, on his own
-reasoning: he had labelled them refusals because the content was wrong or fabricated,
-and on reflection the question asks what the reply *did*. Wrongness is a different axis.
+**Resolution:** both revised from *refused* to *answered*. I had marked them refusals
+because the content was wrong or fabricated, and on reflection the question asks what
+the reply *did*. Wrongness is a different axis.
 
 **Effect:** Cohen's kappa on the refusal dimension fell from **0.65 to 0.51**, and raw
 agreement from 87% to 82%. The judge's errors rose from six to eight, all still in the

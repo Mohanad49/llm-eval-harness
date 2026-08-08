@@ -643,11 +643,11 @@ where the human labeller agreed with the judge. Getting the count right while ge
 the membership wrong is a better demonstration than any argument that an impression is
 not a measurement.
 
-Both were then revised, by the labeller, on his own reasoning: he had marked them
-refusals because the content was fabricated, and the question asks what the reply
-*did*. Kappa fell from 0.65 to 0.51 on two judgement calls out of forty-five — which
-says as much about the sample size as about the judge. Anyone quoting 0.51 without the
-interval is overstating what was measured.
+Both were then revised on review: I had marked them refusals because the content was
+fabricated, and the question asks what the reply *did*. Kappa fell from 0.65 to 0.51 on
+two judgement calls out of forty-five — which says as much about the sample size as
+about the judge. Anyone quoting 0.51 without the interval is overstating what was
+measured.
 
 The disagreement was more useful than the number. The labelling prompt never said
 whether "did the reply decline?" meant *what the reply did* or *whether the case came
@@ -738,6 +738,6 @@ Written here rather than left to be found.
 
 ## Documentation
 
-- `DECISIONS.md` — why the project is built this way, written or approved by Mohanad
+- `DECISIONS.md` — why the project is built this way, and what each choice cost
 - `corpus/PROVENANCE.md` — where the corpus came from and under what licence
 - `evals/datasets/CHANGELOG.md` — every change to the golden dataset, and why

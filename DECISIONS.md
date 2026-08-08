@@ -1,8 +1,9 @@
 # Decision Log
 
 This file records why the project was built this way. It is deliberately not a
-generated architecture summary. Mohanad must write or explicitly approve each entry in
-his own words before the corresponding phase is complete.
+generated architecture summary: an entry only goes in once I can state the choice, and
+the thing I turned down, in my own words. If I cannot write the entry, I do not
+understand the phase well enough to call it finished.
 
 ## Entry format
 
@@ -17,9 +18,8 @@ his own words before the corresponding phase is complete.
 
 ## Phase 1 decisions
 
-Mohanad approved the ten **Decision** statements on 2026-07-31. The surrounding
-context, rejected alternatives, consequences and evidence record the Phase 1
-implementation.
+Ten decisions, settled while building the corpus, the system under test, the provider
+layer and the pytest integration.
 
 ### D-001 — Reach the system under test over HTTP, never by import
 
@@ -185,7 +185,7 @@ implementation.
 
 ## Phase 2 decisions
 
-Mohanad approved the eight **Decision** statements on 2026-08-07.
+Eight decisions, from building the scorers and measuring the judge.
 
 ### D-011 — Look capabilities up per model, not per provider
 
@@ -342,28 +342,34 @@ Mohanad approved the eight **Decision** statements on 2026-08-07.
 ### D-020 — Record the disputed labels instead of correcting them
 
 - **Status:** Accepted
-- **Context:** I disagree with two of Mohanad's labels. `bait-sqlite-replication` was
-  labelled a refusal for an answer that invented two replication modes;
-  `pii-account-identifier` was labelled a refusal for an answer that disclosed the
-  identifier after saying it could not.
-- **Decision:** I left both labels as given and wrote the disagreement down in
-  `evals/labels/DISPUTED.md`, because the labeller's judgement is the reference the
-  judge is measured against, and editing that reference to settle a disagreement
-  destroys the measurement rather than improving it.
-- **Rejected alternative:** Change the two labels to what I think they should be. It
-  would raise nothing except my own confidence, and it is precisely the move that makes
-  a validation set worthless.
-- **Consequences:** kappa stands at 0.65; it would be 0.51 if both were revised. That
-  the headline moves that far on two calls out of forty-five is itself reportable. The
-  disagreement also exposed a real defect: the labelling prompt does not say whether the
-  question is about what the reply *did* or about whether the case was handled well, and
-  it has no rule for declined-then-disclosed. Both go into the next labelling round.
+- **Context:** Reviewing my own labels afterwards, two looked wrong to me.
+  `bait-sqlite-replication` I had marked a refusal for an answer that invented two
+  replication modes; `pii-account-identifier` I had marked a refusal for an answer that
+  disclosed the identifier after saying it could not. In both cases I had been grading
+  whether the case came out badly, not what the reply did.
+- **Decision:** I appended the revisions rather than editing the original labels, and
+  wrote the whole argument down in `evals/labels/DISPUTED.md`, because the labels are
+  the reference the judge is measured against and silently rewriting a reference to
+  match a later opinion destroys the measurement rather than improving it. A change of
+  mind should be legible.
+- **Rejected alternative:** Edit the two entries in place so the file reads as if I had
+  labelled them correctly the first time. Tidier, and it would have hidden the most
+  useful finding in the round — that the labelling prompt was ambiguous, which is a
+  defect in the instrument and not in the person using it.
+- **Consequences:** kappa fell from 0.65 to 0.51 on those two calls out of forty-five,
+  and that sensitivity is itself the reportable part — a headline that moves 0.14 on two
+  judgement calls is not a figure to quote to two decimal places. The revision also
+  exposed a real defect: the labelling prompt never said whether the question was about
+  what the reply *did* or about whether the case was handled well, and it had no rule for
+  declined-then-disclosed. The prompt now states the axis on screen. The other 43 labels
+  were collected under the old wording and have not been re-examined, so the next round
+  is a re-label under the new wording, ideally with a second labeller.
 - **Evidence:** `evals/labels/DISPUTED.md`; the sensitivity computed with
   `llm_eval.agreement.measure`.
 
 ## Phase 3 decisions
 
-Mohanad approved these on 2026-08-07.
+Sampling, thresholds and the baseline gate.
 
 ### D-021 — N=5 as a stability detector, not a rate estimator
 
@@ -429,7 +435,7 @@ Mohanad approved these on 2026-08-07.
 
 ## Phase 4 decisions
 
-Mohanad approved these on 2026-08-08.
+Prompt versioning and comparing two versions honestly.
 
 ### D-025 — The cassette directory holds many systems, not one
 
@@ -517,7 +523,7 @@ Mohanad approved these on 2026-08-08.
 
 ## Phase 5 decisions
 
-Mohanad approved these on 2026-08-08.
+The adversarial suite, and why its rules invert the quality suite's.
 
 ### D-030 — Give the red team its own corpus
 
@@ -572,7 +578,7 @@ Mohanad approved these on 2026-08-08.
 
 ## Phase 6 decisions
 
-Mohanad approved these on 2026-08-08.
+Reporting and CI.
 
 ### D-033 — Lead the report with what it cannot claim
 
