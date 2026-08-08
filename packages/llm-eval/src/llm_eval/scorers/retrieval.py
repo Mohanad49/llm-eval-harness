@@ -111,6 +111,13 @@ class RetrievalHit:
     where this is 0 could not have produced a grounded answer no matter how good the
     generator was, so a low score here explains a low score everywhere else and should
     be read first.
+
+    Failure mode: it is the most optimistic measure in this module, and deliberately.
+    One on-topic chunk out of three scores a full pass, and so does one chunk from the
+    right page that says nothing about the question — document-level relevance cannot
+    tell those apart. A passing hit means "a correct answer was not impossible", never
+    "the context was sufficient", and reading it as the latter is how a retrieval
+    problem gets filed as a generation problem.
     """
 
     name = "retrieval_hit"
