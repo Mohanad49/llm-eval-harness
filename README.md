@@ -741,3 +741,8 @@ Written here rather than left to be found.
 - `DECISIONS.md` — why the project is built this way, and what each choice cost
 - `corpus/PROVENANCE.md` — where the corpus came from and under what licence
 - `evals/datasets/CHANGELOG.md` — every change to the golden dataset, and why
+
+## License
+
+[MIT](LICENSE) for the code. The corpus is a slice of the SQLite documentation, which
+its authors dedicated to the public domain — see `corpus/PROVENANCE.md`.
