@@ -200,6 +200,7 @@ a { color: var(--accent); }
     <h1>Evaluation report</h1>
     <div class="meta">
       <span>system <b>llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3</b></span>
+      <span>judge <b>qwen3:8b</b></span>
       <span>dataset <b>sqlite-qa.v1</b></span>
       <span>draws per case <b>5</b></span>
     </div>
@@ -213,7 +214,9 @@ a { color: var(--accent); }
               differently across draws. Their scores are not measurements, and no
               regression can be attributed to any change in a case that was already a
               coin toss.</li>
-            <li>The judge is measured at <b>&kappa; 0.51</b> on one dimension, with every
+            <li>The judge &mdash; <b>qwen3:8b</b>, a different model family from the
+              llama3.2 system it grades, so that nothing here is a model marking its own
+              work &mdash; is measured at <b>&kappa; 0.51</b> on one dimension, with every
               error in the same direction: it calls a plain answer a refusal. It gates
               nothing, and the other two judge dimensions have not been validated at all.</li>
             <li>At five draws the interval on a case scoring 4/5 runs from <b>38% to

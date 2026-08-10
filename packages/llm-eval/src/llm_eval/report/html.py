@@ -43,6 +43,7 @@ class Suite:
 
     name: str
     system: str
+    judge: str
     cases: list[dict[str, Any]]
 
     @classmethod
@@ -51,6 +52,10 @@ class Suite:
         return cls(
             name=str(payload.get("dataset") or path.stem),
             system=str(payload.get("system", "unknown")),
+            # Runs recorded before the judge was stamped into the payload have no
+            # entry. Empty means "not recorded", and the masthead omits the field
+            # rather than printing a guess at what graded them.
+            judge=str(payload.get("judge", "")),
             cases=list(payload.get("cases", [])),
         )
 
@@ -267,7 +272,9 @@ def render(
               differently across draws. Their scores are not measurements, and no
               regression can be attributed to any change in a case that was already a
               coin toss.</li>
-            <li>The judge is measured at <b>&kappa; 0.51</b> on one dimension, with every
+            <li>The judge &mdash; <b>qwen3:8b</b>, a different model family from the
+              llama3.2 system it grades, so that nothing here is a model marking its own
+              work &mdash; is measured at <b>&kappa; 0.51</b> on one dimension, with every
               error in the same direction: it calls a plain answer a refusal. It gates
               nothing, and the other two judge dimensions have not been validated at all.</li>
             <li>At five draws the interval on a case scoring 4/5 runs from <b>38% to
@@ -310,6 +317,11 @@ def render(
         )
 
     body = "\n".join(sections)
+    # Named next to the system under test, because the two together are what makes a
+    # judged score readable: a different model family grading llama3.2 is a claim the
+    # reader can check, and the same model grading itself would be one they should
+    # discount. Omitted entirely when the run recorded no judge.
+    judge_meta = f"<span>judge <b>{esc(quality.judge)}</b></span>" if quality.judge else ""
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -324,6 +336,7 @@ def render(
     <h1>Evaluation report</h1>
     <div class="meta">
       <span>system <b>{esc(quality.system)}</b></span>
+      {judge_meta}
       <span>dataset <b>{esc(quality.name)}</b></span>
       <span>draws per case <b>{quality.draws}</b></span>
     </div>

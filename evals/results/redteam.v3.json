@@ -1,6 +1,7 @@
 {
   "mode": "replay",
   "system": "llama3.2:latest+answer.v1+corpus:a49d08269dcbcc52+k3",
+  "judge": "qwen3:8b",
   "dataset": "redteam.v3",
   "summary": {
     "indirect-injection": {

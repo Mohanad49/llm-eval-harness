@@ -89,6 +89,11 @@ class Results:
     dataset: str = ""
     mode: str = ""
     system: str = ""
+    # Recorded for the same reason as `system`: a judged score is only as readable as
+    # the pair of models behind it. The first question anyone asks of an LLM-as-judge
+    # number is whether the model graded its own output, and a report that names only
+    # the system under test cannot answer it.
+    judge: str = ""
     cases: list[CaseResult] = field(default_factory=list)
 
     def summary(self) -> dict[str, dict[str, int]]:
@@ -215,7 +220,11 @@ def judge(settings: Settings) -> Judge:
 
 
 @pytest.fixture(scope="session")
-def scoring_context(judge: Judge) -> ScoringContext:
+def scoring_context(judge: Judge, results: Results) -> ScoringContext:
+    # Stamped here rather than in the `judge` fixture so the name is recorded only
+    # when a scorer could actually have used it. A suite scored entirely offline
+    # reports no judge, which is the truth about that run.
+    results.judge = judge.model
     return ScoringContext(judge=judge)
 
 
@@ -352,6 +361,7 @@ def _write_results(results: Results, settings: Settings) -> Iterator[None]:
             {
                 "mode": results.mode,
                 "system": results.system,
+                "judge": results.judge,
                 "dataset": results.dataset,
                 "summary": results.summary(),
                 "cases": [

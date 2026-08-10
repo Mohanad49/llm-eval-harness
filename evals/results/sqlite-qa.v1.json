@@ -1,6 +1,7 @@
 {
   "mode": "replay",
   "system": "llama3.2:latest+answer.v1+corpus:76d9be1f10d3e9c7+k3",
+  "judge": "qwen3:8b",
   "dataset": "sqlite-qa.v1",
   "summary": {
     "limits": {
