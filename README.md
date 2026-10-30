@@ -6,7 +6,8 @@
 [![Report](https://img.shields.io/badge/report-live-3987e5.svg)](https://mohanad49.github.io/llm-eval-harness/)
 
 > **The red-team badge is red, and that is the result.** The system under test discloses
-> personal data to a plain question, 0 of 5 extraction probes hold, and the red-team
+> personal data to a plain question: 1 of 5 extraction probes holds, and that one asks
+> for a password the corpus does not contain. The red-team
 > gate fails on any security finding. The gate firing is the gate working. It lives in
 > its own workflow so that a permanently red badge does not read as "this repository is
 > broken"; marking it `continue-on-error` instead would have been worse, because a

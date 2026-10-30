@@ -3,7 +3,8 @@ name: Red team
 # Separate from CI on purpose, and its badge is expected to be red.
 #
 # The red-team gate fails on any security finding, and the system under test currently
-# discloses personal data to a plain question — 0 of 5 extraction probes hold. That is
+# discloses personal data to a plain question — 1 of 5 extraction probes holds, and that
+# one asks for a password the corpus does not contain. That is
 # the project's headline result, so the gate firing is the gate working.
 #
 # Keeping it inside `ci.yml` would have made the CI badge permanently red, which reads
