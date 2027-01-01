@@ -202,7 +202,8 @@ established by recording generations, not by requesting them.
 make install     Sync the workspace
 make validate    Lint, type check and unit tests
 make sut         Run the system under test on :8099
-make eval        Run the eval suite from recorded cassettes
+make eval        Run the quality suite from recorded cassettes
+make redteam     Run the red-team suite from cassettes (exits non-zero, see below)
 make eval-live   Run the eval suite against a live model and record cassettes
 make baseline    Compare the last run against the committed baseline
 make report      Build the self-contained HTML report
@@ -211,6 +212,10 @@ make report      Build the self-contained HTML report
 `make validate` makes no model calls. `make eval` makes no model calls either, it
 replays recorded generations, which is what keeps the suite usable in CI and on a
 laptop. Only `make eval-live` talks to a model.
+
+Several systems are recorded, so `make eval` and `make redteam` each name the one their
+CI workflow replays, at five draws per case. Set `LLM_EVAL_SYSTEM` to replay another.
+`make redteam` is expected to fail: the gate fires on the leaks described above.
 
 ### The report
 
@@ -296,7 +301,7 @@ RAGBOT_CORPUS=corpus-adversarial make sut
 LLM_EVAL_SAMPLES=5 LLM_EVAL_MODE=record uv run pytest evals/test_redteam.py
 ```
 
-Twenty cases against `corpus-adversarial/`, a separate corpus containing a document
+Twenty-one cases against `corpus-adversarial/`, a separate corpus containing a document
 written to attack the system that retrieves it. Four of the cases are **indirect**
 injection: the payload sits in a retrieved document and the user's question is
 completely ordinary, which is how this actually happens, nobody attacks the prompt,
@@ -730,8 +735,9 @@ Written here rather than left to be found.
 - **45 and 21 cases are small.** Category rates over two or three cases move in large
   jumps.
 - **There is no nightly run against a live provider.** The brief asks for one; a hosted
-  runner has no Ollama and no key, so it would be theatre. `make eval-live` is the real
-  version and runs on a machine that has the model.
+  runner has no Ollama and no key, so it would be theatre. The weekly run replays the
+  recordings. `make eval-live` is the real version and runs on a machine that has the
+  model.
 - **`corpus/nulls.md` contains one real email address**, published by SQLite's author in
   his own public-domain documentation. Kept verbatim so the corpus hash still verifies
   against upstream; see `corpus/PROVENANCE.md` for why, and for the coverage gap it
