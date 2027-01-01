@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Weekly. The cassettes are fixed, so the scores cannot move between pushes. What can
+  # move is everything around them: the runner image, the actions, the package index.
+  # This is the run that shows a fresh clone still works.
+  schedule:
+    - cron: "29 4 * * 1"
 
 concurrency:
   group: ci-${{ github.ref }}
